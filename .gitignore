@@ -16,5 +16,3 @@ node_modules/
 # Exclude local photos
 onam_group_complete.jpg
 *onam*
-_site/
-__pycache__/
