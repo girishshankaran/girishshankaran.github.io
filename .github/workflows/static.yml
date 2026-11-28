@@ -1,8 +1,14 @@
+# Builds the site and deploys it to GitHub Pages.
+# Runs on every push to master, on demand, and daily at 11:00 AM IST (05:30 UTC).
+# The daily run publishes any Learn page whose date (IST) has arrived, so each page
+# goes live on the day its Reel is posted. Page dates live in tools/learn/learn_data*.py.
 name: Deploy static content to Pages
 
 on:
   push:
     branches: ["master"]
+  schedule:
+    - cron: "30 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,12 +29,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site (publishes Learn pages whose date has arrived)
+        run: python tools/learn/build_site.py
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: "_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
