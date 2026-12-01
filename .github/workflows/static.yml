@@ -1,5 +1,5 @@
 # Builds the site and deploys it to GitHub Pages.
-# Runs on every push to master, on demand, and daily at 11:00 AM IST (05:30 UTC).
+# Runs on every push to master, on demand, and three times a day (12:05 AM, 8:00 AM and 11:00 AM IST).
 # The daily run publishes any Learn page whose date (IST) has arrived, so each page
 # goes live on the day its Reel is posted. Page dates live in tools/learn/learn_data*.py.
 name: Deploy static content to Pages
@@ -8,7 +8,11 @@ on:
   push:
     branches: ["master"]
   schedule:
-    - cron: "30 5 * * *"
+    # Several triggers because GitHub can start scheduled runs hours late. The first one
+    # that runs publishes the day's pages; the others rebuild the same site harmlessly.
+    - cron: "35 18 * * *"   # 12:05 AM IST
+    - cron: "30 2 * * *"    # 8:00 AM IST
+    - cron: "30 5 * * *"    # 11:00 AM IST
   workflow_dispatch:
 
 permissions:
