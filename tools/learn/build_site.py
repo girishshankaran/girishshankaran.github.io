@@ -6,9 +6,10 @@ import argparse, html, json, os, re, shutil, sys
 from datetime import datetime, timezone, timedelta
 from learn_data import TOPICS as _T1
 from learn_data_2 import TOPICS as _T2
+from learn_data_3 import TOPICS as _T3
 for _t in _T1:
     _t.setdefault("date", "2026-11-25")  # first 8 pages are already live
-ALL_TOPICS = _T1 + _T2
+ALL_TOPICS = _T1 + _T2 + _T3
 TOPICS = []  # filled in build() with the topics whose date has arrived
 
 SITE = "https://zetashiftlabs.com"
