@@ -1,0 +1,66 @@
+# Publishes the day's scheduled Instagram Reels (tools/publish/schedule.json).
+# A post is due when its date is today (IST) and its time has passed, so the two
+# scheduled triggers are just two chances to catch it: GitHub can start cron runs
+# late, and publish mode never reposts a caption that is already on the account.
+# Learn pages go live at 11:00 AM IST (static.yml); Reels post at 1:00 PM IST.
+name: Publish Instagram Reels
+
+on:
+  schedule:
+    - cron: "31 7 * * *"   # 13:01 IST - the day's post
+    - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run shows the plan, check uploads without posting, publish posts"
+        type: choice
+        options: ["dry-run", "check", "publish"]
+        default: "publish"
+      only:
+        description: "Optional: act on one video file from schedule.json regardless of date"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "instagram-publish"
+  cancel-in-progress: false
+
+jobs:
+  # Runs on its own so a token that is about to expire emails you even though
+  # publishing keeps working for a few more days.
+  token-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check how long the Instagram token has left
+        run: python tools/publish/check_token_expiry.py
+
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish Reels that are due
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+          ONLY: ${{ inputs.only }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_EXPECT_USERNAME: ${{ secrets.IG_EXPECT_USERNAME }}
+        run: |
+          args="--mode $MODE"
+          if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
+          python tools/publish/publish_instagram.py $args
