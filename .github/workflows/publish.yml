@@ -7,7 +7,10 @@ name: Publish Instagram Reels
 
 on:
   schedule:
-    - cron: "31 7 * * *"   # 13:01 IST - the day's post
+    # Runs AFTER the manually scheduled posts (~13:01-13:02 IST), so those always
+    # win and this run only fills the gaps: anything already on the account is
+    # skipped by the caption dedupe. Move these earlier once manual scheduling stops.
+    - cron: "41 7 * * *"   # 13:11 IST - the day's post
     - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
   workflow_dispatch:
     inputs:

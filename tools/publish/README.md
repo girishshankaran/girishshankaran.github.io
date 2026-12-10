@@ -30,10 +30,25 @@ Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
 
 ## Running it
 
-CI runs `.github/workflows/publish.yml` at 13:01 IST and again at 15:00 IST.
+CI runs `.github/workflows/publish.yml` at 13:11 IST and again at 15:00 IST.
 Both runs are safe: a post is only due on its own date, and anything already on
 the account is skipped. Trigger it manually from the Actions tab to choose a
 mode (`dry-run`, `check`, `publish`) or a single video.
+
+### Handover from manual scheduling
+
+Until recently the daily 1:00 PM posts were scheduled by hand in Instagram,
+using the ready-made captions in the `solvecraft-posts` repo
+(`captions_videos.md` … `captions_videos4.md`). Those keep running for now, so:
+
+- This workflow fires at **13:11 IST**, ten minutes *after* the manual posts
+  (~13:01 IST), so the manual ones always win and this run only fills gaps.
+- Never put the same date in both places without deleting the manual one first:
+  Instagram's scheduler does not dedupe, so the *manual* post would duplicate
+  ours. The dedupe here only protects this workflow.
+- When manual scheduling stops, delete the remaining manual posts for
+  20 Dec onward, then move the cron back to `"31 7 * * *"`.
+
 
 Locally:
 
