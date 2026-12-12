@@ -6,6 +6,48 @@
     "caption": "SolveCraft — solve any Class 10 problem, step by step 📐\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #SolveCraft #Reels"
   },
   {
+    "date": "2026-12-12",
+    "time": "12:00",
+    "video": "short55_nature_of_roots.mp4",
+    "caption": "Class 10 maths 📐 For x² − 6x + 9 = 0: D = b² − 4ac = 36 − 36 = 0, so the roots are real and equal (x = 3).\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #QuadraticEquations #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-13",
+    "time": "12:00",
+    "video": "short56_centripetal_force.mp4",
+    "caption": "Class 11 physics 🌀 A 0.5 kg ball circles at 4 m/s with r = 2 m: F = m v² ÷ r = 0.5 × 16 ÷ 2 = 4 N toward the centre.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class11 #CBSE #Physics #CircularMotion #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-14",
+    "time": "12:00",
+    "video": "short57_le_chatelier.mp4",
+    "caption": "Class 12 chemistry 🧪 In the exothermic Haber process N₂ + 3H₂ ⇌ 2NH₃, heating shifts the equilibrium to the left, so the yield of NH₃ falls.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class12 #CBSE #Chemistry #Equilibrium #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-15",
+    "time": "12:00",
+    "video": "short58_gp_sum.mp4",
+    "caption": "Class 11 maths 🔢 Sum 2 + 6 + 18 + … for 5 terms: a = 2, r = 3, so S = 2(3⁵ − 1) ÷ (3 − 1) = 2 × 242 ÷ 2 = 242.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class11 #CBSE #SequencesAndSeries #Maths #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-16",
+    "time": "12:00",
+    "video": "short59_list_comprehension.mp4",
+    "caption": "Class 12 computer science 💻 [x**2 for x in range(1, 6)] runs over x = 1…5 and collects x², returning [1, 4, 9, 16, 25].\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class12 #CBSE #ComputerScience #Python #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-17",
+    "time": "12:00",
+    "video": "short60_work_done.mp4",
+    "caption": "Class 10 physics 📦 A 50 N force moves a box 10 m in its own direction: W = F × s × cos θ = 50 × 10 × 1 = 500 J.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Physics #WorkEnergyPower #SolveCraft #Reels"
+  },
+  {
+    "date": "2026-12-18",
+    "time": "12:00",
+    "video": "short61_ideal_gas.mp4",
+    "caption": "Class 11 chemistry 🧪 0.5 mol at 300 K and 1 atm: PV = nRT gives V = 0.5 × 0.0821 × 300 = 12.3 L.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class11 #CBSE #Chemistry #StatesOfMatter #SolveCraft #Reels"
+  },
+  {
     "date": "2026-12-20",
     "time": "13:00",
     "video": "short34_quadratic_formula.mp4",
@@ -88,5 +130,47 @@
     "time": "13:00",
     "video": "short47_bpt.mp4",
     "caption": "Class 10 maths 📐 DE ∥ BC, AD = 3, DB = 2, AE = 4.5. By the Basic Proportionality Theorem, AD/DB = AE/EC, so EC = 3 cm.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Triangles #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-03",
+    "time": "13:00",
+    "video": "short48_electric_power.mp4",
+    "caption": "Class 10 physics ⚡ A 220 V heater draws 5 A: power P = V × I = 220 × 5 = 1100 W, and resistance R = V ÷ I = 220 ÷ 5 = 44 Ω.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Physics #Electricity #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-04",
+    "time": "13:00",
+    "video": "short49_banking_rd.mp4",
+    "caption": "Class 10 ICSE maths 🏦 Deposit 1000/month for 12 months at 10% p.a.: interest I = 1000 × (12 × 13 ÷ 24) × 10/100 = 650, so maturity value = 12,000 + 650 = 12,650.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #ICSE #Banking #ICSEMaths #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-05",
+    "time": "13:00",
+    "video": "short50_refraction_snells.mp4",
+    "caption": "Class 10 physics 🔦 In glass with refractive index n = 1.5, v = c ÷ n = (3 × 10⁸) ÷ 1.5 = 2 × 10⁸ m/s.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Physics #Optics #Refraction #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-06",
+    "time": "13:00",
+    "video": "short51_remainder_theorem.mp4",
+    "caption": "Class 10 ICSE maths ➗ Divide f(x) = x³ − 3x² + 4x − 2 by (x − 2): by the Remainder Theorem, put x = 2 to get f(2) = 8 − 12 + 8 − 2 = 2.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #ICSE #RemainderTheorem #ICSEMaths #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-07",
+    "time": "13:00",
+    "video": "short52_esterification.mp4",
+    "caption": "Class 10 chemistry 🧪 Ethanoic acid + ethanol with conc. H₂SO₄: CH₃COOH + C₂H₅OH → CH₃COOC₂H₅ + H₂O. You get ethyl ethanoate, a sweet-smelling ester.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #Chemistry #CarbonCompounds #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-08",
+    "time": "13:00",
+    "video": "short53_trig_identities.mp4",
+    "caption": "Class 10 maths 📐 Given sin θ = 3/5: cos²θ = 1 − 9/25 = 16/25, so cos θ = 4/5 and tan θ = (3/5) ÷ (4/5) = 3/4.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Trigonometry #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-09",
+    "time": "13:00",
+    "video": "short54_java_increment.mp4",
+    "caption": "Class 10 ICSE Computer Applications 💻 Start with a = 5: in a++ + ++a, a++ uses 5 (a becomes 6), then ++a increments to 7 and uses 7. So b = 5 + 7 = 12 and a = 7.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #ICSE #Java #ComputerApplications #SolveCraft #Reels"
   }
 ]
