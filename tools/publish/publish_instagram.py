@@ -7,9 +7,10 @@ Modes
            the video, then stop. Nothing is published (the container expires after 24 h).
   publish  Do everything above, then publish. Skips anything already on the account.
 
-A post is "due" when its date is today (IST) and its time has passed. Because the scheduler may
-run several times a day, publish mode first looks at the account's recent media and never posts
-a caption that is already there, so repeated runs cannot create duplicates.
+A post is "due" when its time has passed and it is no more than 36 hours old (IST). The 36 h
+window lets a run that was missed by GitHub's scheduler catch up the next day instead of losing
+the post; because publish mode first looks at the account's recent media and never posts a
+caption that is already there, repeated runs cannot create duplicates.
 
 Environment
   IG_ACCESS_TOKEN       Instagram User access token (required for check / publish)
@@ -127,7 +128,7 @@ def select(entries, now, only):
     out = []
     for e in entries:
         due = datetime.strptime(f"{e['date']} {e['time']}", "%Y-%m-%d %H:%M").replace(tzinfo=IST)
-        if due.date() == now.date() and due <= now:
+        if due <= now and now - due <= timedelta(hours=36):
             out.append(e)
     return out
 
