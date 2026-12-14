@@ -1,0 +1,426 @@
+[
+  {
+    "date": "2026-12-12",
+    "time": "12:00",
+    "video": "short55_nature_of_roots.mp4",
+    "title": "Nature of roots: discriminant of x² − 6x + 9 = 0 (Class 10)",
+    "description": "Class 10 maths 📐 For x² − 6x + 9 = 0: D = b² − 4ac = 36 − 36 = 0, so the roots are real and equal (x = 3).\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/nature-of-roots-quadratic.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #QuadraticEquations",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "QuadraticEquations"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "time": "12:00",
+    "video": "short56_centripetal_force.mp4",
+    "title": "Centripetal force worked example: m v² / r (Class 11 CBSE)",
+    "description": "Class 11 physics 🌀 A 0.5 kg ball circles at 4 m/s with r = 2 m: F = m v² ÷ r = 0.5 × 16 ÷ 2 = 4 N toward the centre.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/centripetal-force-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class11 #CBSE #Physics #CircularMotion",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class11",
+      "CBSE",
+      "Physics",
+      "CircularMotion"
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "time": "12:00",
+    "video": "short57_le_chatelier.mp4",
+    "title": "Le Chatelier's principle: heating the Haber process (Class 12 CBSE)",
+    "description": "Class 12 chemistry 🧪 In the exothermic Haber process N₂ + 3H₂ ⇌ 2NH₃, heating shifts the equilibrium to the left, so the yield of NH₃ falls.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/le-chatelier-principle-haber.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class12 #CBSE #Chemistry #Equilibrium",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class12",
+      "CBSE",
+      "Chemistry",
+      "Equilibrium"
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "time": "12:00",
+    "video": "short58_gp_sum.mp4",
+    "title": "Geometric progression: sum of first 5 terms (Class 11 CBSE)",
+    "description": "Class 11 maths 🔢 Sum 2 + 6 + 18 + … for 5 terms: a = 2, r = 3, so S = 2(3⁵ − 1) ÷ (3 − 1) = 2 × 242 ÷ 2 = 242.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/geometric-progression-sum.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class11 #CBSE #SequencesAndSeries #Maths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class11",
+      "CBSE",
+      "SequencesAndSeries",
+      "Maths"
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "time": "12:00",
+    "video": "short59_list_comprehension.mp4",
+    "title": "Python list comprehension: [x**2 for x in range(1, 6)] (Class 12 CBSE)",
+    "description": "Class 12 computer science 💻 [x**2 for x in range(1, 6)] runs over x = 1…5 and collects x², returning [1, 4, 9, 16, 25].\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/python-list-comprehension-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class12 #CBSE #ComputerScience #Python",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class12",
+      "CBSE",
+      "ComputerScience",
+      "Python"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "time": "12:00",
+    "video": "short60_work_done.mp4",
+    "title": "Work done: W = F s cos θ worked example (Class 10)",
+    "description": "Class 10 physics 📦 A 50 N force moves a box 10 m in its own direction: W = F × s × cos θ = 50 × 10 × 1 = 500 J.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/work-done-force-displacement.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Physics #WorkEnergyPower",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Physics",
+      "WorkEnergyPower"
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "time": "12:00",
+    "video": "short61_ideal_gas.mp4",
+    "title": "Ideal gas law: volume of 0.5 mol at 300 K (Class 11 CBSE)",
+    "description": "Class 11 chemistry 🧪 0.5 mol at 300 K and 1 atm: PV = nRT gives V = 0.5 × 0.0821 × 300 = 12.3 L.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/ideal-gas-law-volume.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class11 #CBSE #Chemistry #StatesOfMatter",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class11",
+      "CBSE",
+      "Chemistry",
+      "StatesOfMatter"
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "time": "13:00",
+    "video": "short34_quadratic_formula.mp4",
+    "title": "Quadratic formula: solve 2x² − 7x + 3 = 0 (Class 10 CBSE & ICSE)",
+    "description": "Class 10 maths 📐 Solve 2x² − 7x + 3 = 0: D = 49 − 24 = 25, so x = (7 ± 5) ÷ 4 = 3 or ½.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/quadratic-formula-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #QuadraticEquations",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "QuadraticEquations"
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "time": "13:00",
+    "video": "short35_lens_formula.mp4",
+    "title": "Lens formula worked example: convex lens, f = 10 cm (Class 10 CBSE)",
+    "description": "Class 10 physics 🔍 Convex lens, f = 10 cm, object 30 cm away: 1/v = 1/10 − 1/30 = 1/15, so v = +15 cm and m = −0.5 (real, inverted, diminished).\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/lens-formula-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #Physics #Optics",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "Physics",
+      "Optics"
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "time": "13:00",
+    "video": "short36_gst.mp4",
+    "title": "GST worked example: CGST, SGST and price (Class 10 ICSE)",
+    "description": "Class 10 ICSE maths 🧾 Marked price 5000, GST at 18%: GST = 900, CGST = SGST = 450, so the customer pays 5900.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/gst-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #GST #ICSEMaths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "GST",
+      "ICSEMaths"
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "time": "13:00",
+    "video": "short37_alkanes.mp4",
+    "title": "Alkanes: formula and name (pentane, C5H12) | Class 10 CBSE & ICSE",
+    "description": "Class 10 chemistry 🧪 Alkanes follow CₙH₂ₙ₊₂. With 5 carbons, H = 2(5) + 2 = 12, so it's C₅H₁₂, pentane.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/alkanes-formula-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Chemistry #CarbonCompounds",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Chemistry",
+      "CarbonCompounds"
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "time": "13:00",
+    "video": "short38_series_parallel.mp4",
+    "title": "Resistors in series and parallel: worked example (Class 10)",
+    "description": "Class 10 physics ⚡ 6 Ω and 3 Ω: in series R = 9 Ω. In parallel, 1/R = 1/6 + 1/3 = 1/2, so R = 2 Ω.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/resistors-series-parallel-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Physics #Electricity",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Physics",
+      "Electricity"
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "time": "13:00",
+    "video": "short39_pair_linear.mp4",
+    "title": "Pair of linear equations: substitution method (Class 10 CBSE)",
+    "description": "Class 10 maths ➕ Solve 2x + 3y = 12 and x − y = 1 by substitution: x = y + 1, so 5y = 10, y = 2 and x = 3.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/pair-of-linear-equations-substitution.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #LinearEquations #Maths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "LinearEquations",
+      "Maths"
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "time": "13:00",
+    "video": "short40_calorimetry.mp4",
+    "title": "Calorimetry worked example: Q = mcΔT (Class 10 ICSE)",
+    "description": "Class 10 ICSE physics 🔥 Heat to warm 2 kg of water from 20 °C to 50 °C: Q = mcΔT = 2 × 4200 × 30 = 252,000 J.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/calorimetry-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #Physics #Calorimetry",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "Physics",
+      "Calorimetry"
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "time": "13:00",
+    "video": "short41_displacement.mp4",
+    "title": "Displacement reaction: zinc and copper sulphate (Class 10 CBSE)",
+    "description": "Class 10 chemistry 🧪 Zinc in copper sulphate: Zn + CuSO₄ → ZnSO₄ + Cu. Zinc is more reactive, so it displaces copper.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/displacement-reaction-zinc-copper-sulphate.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #Chemistry #ReactivitySeries",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "Chemistry",
+      "ReactivitySeries"
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "time": "13:00",
+    "video": "short42_section_formula.mp4",
+    "title": "Section formula worked example (Class 10 CBSE & ICSE)",
+    "description": "Class 10 maths 📍 Dividing A(2, 3) and B(8, 9) in the ratio 1 : 2 gives P = (4, 5).\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/section-formula-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #CoordinateGeometry",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "CoordinateGeometry"
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "time": "13:00",
+    "video": "short43_stoichiometry.mp4",
+    "title": "Stoichiometry: mass of CO2 from CaCO3 (Class 10 ICSE)",
+    "description": "Class 10 ICSE chemistry ⚖️ CaCO₃ → CaO + CO₂. From 10 g of CaCO₃ (100 g/mol) that's 0.1 mol, so you get 0.1 × 44 = 4.4 g of CO₂.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/stoichiometry-caco3-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #Chemistry #Stoichiometry",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "Chemistry",
+      "Stoichiometry"
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "time": "13:00",
+    "video": "short44_hcf_lcm.mp4",
+    "title": "HCF and LCM by prime factorisation (Class 10 CBSE)",
+    "description": "Class 10 maths 🔢 12 = 2² × 3 and 18 = 2 × 3². HCF = 6 and LCM = 36. Check: 6 × 36 = 12 × 18.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/hcf-lcm-prime-factorisation.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #RealNumbers #Maths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "RealNumbers",
+      "Maths"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "time": "13:00",
+    "video": "short45_java_div_mod.mp4",
+    "title": "Java: integer division and modulus (Class 10 ICSE)",
+    "description": "Class 10 ICSE Computer Applications 💻 In Java with int operands, 17 / 5 is 3 and 17 % 5 is 2. Check: 5 × 3 + 2 = 17.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/java-integer-division-modulus.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #Java #ComputerApplications",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "Java",
+      "ComputerApplications"
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "time": "13:00",
+    "video": "short46_componendo.mp4",
+    "title": "Componendo and dividendo worked example (Class 10 ICSE)",
+    "description": "Class 10 ICSE maths ➗ If (a + b) : (a − b) = 5 : 3, componendo and dividendo give a/b = 8/2 = 4, so a : b = 4 : 1.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/componendo-dividendo-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #RatioAndProportion",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "RatioAndProportion"
+    ]
+  },
+  {
+    "date": "2027-01-02",
+    "time": "13:00",
+    "video": "short47_bpt.mp4",
+    "title": "Basic Proportionality Theorem worked example (Class 10)",
+    "description": "Class 10 maths 📐 DE ∥ BC, AD = 3, DB = 2, AE = 4.5. By the Basic Proportionality Theorem, AD/DB = AE/EC, so EC = 3 cm.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/basic-proportionality-theorem-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Triangles",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Triangles"
+    ]
+  },
+  {
+    "date": "2027-01-03",
+    "time": "13:00",
+    "video": "short48_electric_power.mp4",
+    "title": "Electric power and resistance worked example (Class 10 CBSE & ICSE)",
+    "description": "Class 10 physics ⚡ A 220 V heater draws 5 A: power P = V × I = 220 × 5 = 1100 W, and resistance R = V ÷ I = 220 ÷ 5 = 44 Ω.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/electric-power-resistance-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Physics #Electricity",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Physics",
+      "Electricity"
+    ]
+  },
+  {
+    "date": "2027-01-04",
+    "time": "13:00",
+    "video": "short49_banking_rd.mp4",
+    "title": "Recurring deposit maturity value worked example (Class 10 ICSE)",
+    "description": "Class 10 ICSE maths 🏦 Deposit 1000/month for 12 months at 10% p.a.: interest I = 1000 × (12 × 13 ÷ 24) × 10/100 = 650, so maturity value = 12,000 + 650 = 12,650.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/recurring-deposit-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #Banking #ICSEMaths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "Banking",
+      "ICSEMaths"
+    ]
+  },
+  {
+    "date": "2027-01-05",
+    "time": "13:00",
+    "video": "short50_refraction_snells.mp4",
+    "title": "Refractive index: speed of light in glass (Class 10 CBSE & ICSE)",
+    "description": "Class 10 physics 🔦 In glass with refractive index n = 1.5, v = c ÷ n = (3 × 10⁸) ÷ 1.5 = 2 × 10⁸ m/s.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/refractive-index-speed-of-light.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Physics #Optics",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Physics",
+      "Optics"
+    ]
+  },
+  {
+    "date": "2027-01-06",
+    "time": "13:00",
+    "video": "short51_remainder_theorem.mp4",
+    "title": "Remainder theorem worked example (Class 10 ICSE)",
+    "description": "Class 10 ICSE maths ➗ Divide f(x) = x³ − 3x² + 4x − 2 by (x − 2): by the Remainder Theorem, put x = 2 to get f(2) = 8 − 12 + 8 − 2 = 2.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/remainder-theorem-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #RemainderTheorem #ICSEMaths",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "RemainderTheorem",
+      "ICSEMaths"
+    ]
+  },
+  {
+    "date": "2027-01-07",
+    "time": "13:00",
+    "video": "short52_esterification.mp4",
+    "title": "Esterification reaction: ethanoic acid + ethanol (Class 10 CBSE)",
+    "description": "Class 10 chemistry 🧪 Ethanoic acid + ethanol with conc. H₂SO₄: CH₃COOH + C₂H₅OH → CH₃COOC₂H₅ + H₂O. You get ethyl ethanoate, a sweet-smelling ester.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/esterification-reaction-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #Chemistry #CarbonCompounds",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "Chemistry",
+      "CarbonCompounds"
+    ]
+  },
+  {
+    "date": "2027-01-08",
+    "time": "13:00",
+    "video": "short53_trig_identities.mp4",
+    "title": "Trigonometric identity sin²θ + cos²θ = 1 worked example (Class 10)",
+    "description": "Class 10 maths 📐 Given sin θ = 3/5: cos²θ = 1 − 9/25 = 16/25, so cos θ = 4/5 and tan θ = (3/5) ÷ (4/5) = 3/4.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/trigonometric-identities-worked-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Trigonometry",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Trigonometry"
+    ]
+  },
+  {
+    "date": "2027-01-09",
+    "time": "13:00",
+    "video": "short54_java_increment.mp4",
+    "title": "Java pre-increment vs post-increment (++a vs a++) | Class 10 ICSE",
+    "description": "Class 10 ICSE Computer Applications 💻 Start with a = 5: in a++ + ++a, a++ uses 5 (a becomes 6), then ++a increments to 7 and uses 7. So b = 5 + 7 = 12 and a = 7.\n\nFull worked example with practice questions: https://zetashiftlabs.com/learn/java-pre-post-increment-example.html\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #ICSE #Java #ComputerApplications",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "ICSE",
+      "Java",
+      "ComputerApplications"
+    ]
+  }
+]

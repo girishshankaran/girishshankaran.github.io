@@ -10,7 +10,11 @@ Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
 | File | Purpose |
 | --- | --- |
 | `schedule.json` | One entry per post: `date`, `time` (IST), `video` file name, `caption` |
+| `schedule_youtube.json` | Same timing, plus `title` / `description` / `tags` for YouTube (built by `build_youtube_schedule.py`) |
 | `publish_instagram.py` | dry-run / check / publish. Never posts the same caption twice |
+| `publish_youtube.py` | dry-run / check / publish for YouTube Shorts. Never uploads the same title twice |
+| `build_youtube_schedule.py` | Regenerates `schedule_youtube.json` from `schedule.json` + the caption files / shorts specs |
+| `get_yt_refresh_token.py` | One-time local helper that gets the YouTube OAuth refresh token |
 | `check_token_expiry.py` | Exits non-zero when the token has ≤10 days left, so GitHub emails you |
 | `token_expiry.txt` | The day (YYYY-MM-DD) you generated the current token - **not committed** |
 
@@ -59,3 +63,51 @@ IG_ACCESS_TOKEN=... python3 tools/publish/publish_instagram.py --mode check --on
 
 `check` uploads the video and waits for Instagram to process it, but does not
 publish - useful for confirming a video is accepted before its date.
+
+## YouTube Shorts (publish_youtube.yml)
+
+Same crons and the same 36 h catch-up as Instagram, but uploads through the
+YouTube Data API v3 (`videos.insert`, resumable). Dedupe compares the **title**
+against the channel's 25 most recent uploads. One-time setup:
+
+1. In [Google Cloud](https://console.cloud.google.com/): create a project, enable
+   **YouTube Data API v3**, set up the **OAuth consent screen** (External; add your
+   Google account as a test user).
+2. Credentials → Create OAuth client ID → **Desktop app**. Note the client id and secret.
+3. Get the refresh token (opens the consent screen, prints the token):
+
+   ```sh
+   python3 tools/publish/get_yt_refresh_token.py --client-id ... --client-secret ...
+   ```
+
+4. Add repo secrets: `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`
+   (optional `YT_PRIVACY`, default `public`).
+5. Rebuild the schedule whenever shorts change, then test:
+
+   ```sh
+   python3 tools/publish/build_youtube_schedule.py
+   gh workflow run "Publish YouTube Shorts" -f mode=check
+   ```
+
+Notes: default API quota allows ~6 uploads/day (we use 1); `mode=check` validates
+credentials without uploading; a video that misses its day is caught up within 36 h
+like Instagram, and anything already on the channel is skipped.
+
+## External cron (recommended - GitHub's scheduler is best-effort)
+
+GitHub's `schedule` event has no SLA: we have seen runs delayed for hours and a whole
+afternoon skipped. The catch-up window means a missed run costs a delay, not a lost
+post - but for on-time posting, trigger the workflows from outside:
+
+1. Create a fine-grained PAT (this repo, **Actions: Read and write**, no expiry) and
+   store it in your password manager.
+2. In [cron-job.org](https://cron-job.org) (free tier supports custom headers), create
+   a job with:
+   - **URL:** `POST https://api.github.com/repos/girishshankaran/girishshankaran.github.io/actions/workflows/publish.yml/dispatches`
+   - **Headers:** `Authorization: Bearer <PAT>`, `Accept: application/vnd.github+json`
+   - **Body:** `{"ref": "master", "inputs": {"mode": "publish"}}`
+   - **Schedule:** daily at 12:01 Asia/Kolkata
+3. Duplicate the job for `publish_youtube.yml`.
+
+GitHub's own crons stay in place as a second line of defence, and the 36 h catch-up
+window remains the final safety net.

@@ -1,0 +1,52 @@
+# Publishes the day's scheduled YouTube Shorts (tools/publish/schedule_youtube.json).
+# Same timing contract as the Instagram publisher: a post is due when its date/time has
+# passed and it is within the 36 h catch-up window, so a missed run delays a video but
+# never loses it, and a title already on the channel is skipped.
+name: Publish YouTube Shorts
+
+on:
+  schedule:
+    - cron: "5 6 * * *"    # 12:05 IST - the noon batch
+    - cron: "41 7 * * *"   # 13:11 IST - the day's post
+    - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run shows the plan, check validates credentials, publish uploads"
+        type: choice
+        options: ["dry-run", "check", "publish"]
+        default: "publish"
+      only:
+        description: "Optional: act on one video file from schedule_youtube.json regardless of date"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "youtube-publish"
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Upload Shorts that are due
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+          ONLY: ${{ inputs.only }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          args="--mode $MODE"
+          if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
+          python tools/publish/publish_youtube.py $args

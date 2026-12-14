@@ -21,3 +21,6 @@ __pycache__/
 
 # Instagram token generation date - local only
 tools/publish/token_expiry.txt
+
+# Local cache of downloaded videos for YouTube uploads
+tools/publish/.yt-cache/
