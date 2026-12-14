@@ -34,10 +34,12 @@ Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
 
 ## Running it
 
-CI runs `.github/workflows/publish.yml` at 13:11 IST and again at 15:00 IST.
-Both runs are safe: a post is only due on its own date, and anything already on
-the account is skipped. Trigger it manually from the Actions tab to choose a
-mode (`dry-run`, `check`, `publish`) or a single video.
+CI runs `.github/workflows/publish.yml` (and `publish_youtube.yml`) six times a day —
+12:05, 12:31, 13:11, 14:15, 15:00 and 16:30 IST — so a GitHub scheduler hiccup costs a
+delay, not a lost post (the 36 h catch-up window is the final safety net). All runs are
+safe: a post is only due once its time has passed, and anything already on the account
+is skipped. Trigger it manually from the Actions tab to choose a mode (`dry-run`,
+`check`, `publish`) or a single video.
 
 ### Handover from manual scheduling
 
