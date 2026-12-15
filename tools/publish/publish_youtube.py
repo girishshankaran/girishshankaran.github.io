@@ -100,7 +100,9 @@ def upload_video(token, video_path, title, description, tags, privacy):
                     "tags": tags, "categoryId": "27"},
         "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
     }
-    init_url = f"{UPLOAD_BASE}?part=snippet,status&notifySubscribers=true"
+    # uploadType=resumable is required: without it the API treats the metadata body
+    # as the media file itself and rejects it ("Media type ... is not supported").
+    init_url = f"{UPLOAD_BASE}?uploadType=resumable&part=snippet,status&notifySubscribers=true"
     _, headers, _ = http(
         "POST", init_url, data=json.dumps(meta).encode(),
         headers={
