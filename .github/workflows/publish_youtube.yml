@@ -45,6 +45,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CHANNEL_ID: UCK8ZiZMA3SxZB6_mFeQ1pVQ
         run: |
           args="--mode $MODE"
           if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi

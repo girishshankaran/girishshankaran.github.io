@@ -16,6 +16,9 @@ Environment
   YT_CLIENT_ID      Google OAuth client id (Desktop app)
   YT_CLIENT_SECRET  Google OAuth client secret
   YT_REFRESH_TOKEN  OAuth refresh token for the YouTube channel (one-time consent flow)
+  YT_CHANNEL_ID     Optional but recommended: the channel uploads must land on
+                    (e.g. UCK8ZiZMA3SxZB6_mFeQ1pVQ). When set, dedupe reads this
+                    channel's uploads and the run fails if an upload lands elsewhere.
   YT_PRIVACY        Optional; default "public" (also "private" or "unlisted")
   YT_BASE_URL       Where the MP4 files are hosted (public URL)
 """
@@ -85,8 +88,17 @@ def api(token, path, params=None, method="GET", body=None):
 
 
 def recent_titles(token, limit=25):
-    """Titles of the channel's most recent uploads (for dedupe)."""
-    ch = api(token, "channels", {"part": "contentDetails", "mine": "true"})
+    """Titles of the target channel's most recent uploads (for dedupe)."""
+    ch_id = os.environ.get("YT_CHANNEL_ID", "").strip()
+    if ch_id:
+        mine = api(token, "channels", {"part": "contentDetails", "mine": "true"})
+        if ch_id not in [i["id"] for i in mine.get("items", [])]:
+            raise ApiError(
+                f"the OAuth token does not own YT_CHANNEL_ID {ch_id}; "
+                "redo the consent flow and select the right channel")
+        ch = api(token, "channels", {"part": "contentDetails", "id": ch_id})
+    else:
+        ch = api(token, "channels", {"part": "contentDetails", "mine": "true"})
     uploads = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
     items = api(token, "playlistItems",
                 {"part": "snippet", "playlistId": uploads, "maxResults": str(limit)})
@@ -128,6 +140,13 @@ def upload_video(token, video_path, title, description, tags, privacy):
             start = end + 1
             if status in (200, 201):
                 vid = json.loads(body or b"{}")
+                want = os.environ.get("YT_CHANNEL_ID", "").strip()
+                got = (vid.get("snippet") or {}).get("channelId", "")
+                if want and got and got != want:
+                    raise ApiError(
+                        f"uploaded to channel {got}, but YT_CHANNEL_ID is {want} - "
+                        "the OAuth consent selected the wrong channel; redo it and "
+                        "delete the stray video in YouTube Studio")
                 return vid.get("id", "")
             if status != 308:
                 raise ApiError(f"upload failed with HTTP {status}")
