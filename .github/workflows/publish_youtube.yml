@@ -1,17 +1,13 @@
 # Publishes the day's scheduled YouTube Shorts (tools/publish/schedule_youtube.json).
-# Same timing contract as the Instagram publisher: a post is due when its date/time has
-# passed and it is within the 36 h catch-up window, so a missed run delays a video but
-# never loses it, and a title already on the channel is skipped.
+# Dispatch-only: GitHub never fired this workflow's own schedule (the file sat on the
+# default branch through several cron ticks with zero runs), so scheduled publishing
+# happens in publish.yml, whose crons demonstrably fire. Same timing contract as the
+# Instagram publisher: a post is due when its date/time has passed and it is within
+# the 36 h catch-up window, so a missed run delays a video but never loses it, and a
+# title already on the channel is skipped.
 name: Publish YouTube Shorts
 
 on:
-  schedule:
-    - cron: "5 6 * * *"    # 12:05 IST - the noon batch
-    - cron: "31 6 * * *"   # 12:31 IST - second attempt (GitHub's scheduler can skip/delay)
-    - cron: "41 7 * * *"   # 13:11 IST - the day's post
-    - cron: "15 8 * * *"   # 14:15 IST - second attempt
-    - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
-    - cron: "0 11 * * *"   # 16:30 IST - final attempt of the day
   workflow_dispatch:
     inputs:
       mode:

@@ -1,9 +1,12 @@
-# Publishes the day's scheduled Instagram Reels (tools/publish/schedule.json).
-# A post is due when its date is today (IST) and its time has passed, so the two
-# scheduled triggers are just two chances to catch it: GitHub can start cron runs
-# late, and publish mode never reposts a caption that is already on the account.
+# Publishes the day's scheduled Instagram Reels (tools/publish/schedule.json) and
+# YouTube Shorts (tools/publish/schedule_youtube.json). A post is due when its date
+# is today (IST) and its time has passed, so the scheduled triggers are just chances
+# to catch it: GitHub can start cron runs late, and publish mode never reposts a
+# caption (Instagram) or title (YouTube) that is already live.
 # Learn pages go live at 11:00 AM IST (static.yml); Reels post at 1:00 PM IST.
-name: Publish Instagram Reels
+# The YouTube Shorts workflow is dispatch-only: its own schedule never fired on
+# GitHub, so the YouTube job rides these proven crons instead.
+name: Publish scheduled posts
 
 on:
   schedule:
@@ -24,7 +27,7 @@ on:
         options: ["dry-run", "check", "publish"]
         default: "publish"
       only:
-        description: "Optional: act on one video file from schedule.json regardless of date"
+        description: "Optional: act on one video file (present in both schedules) regardless of date"
         required: false
         type: string
 
@@ -71,3 +74,27 @@ jobs:
           args="--mode $MODE"
           if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
           python tools/publish/publish_instagram.py $args
+
+  # Runs alongside the Instagram job on the same crons (independent platforms,
+  # independent dedupe: caption-based for IG, title-based for YT).
+  publish-youtube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Upload Shorts that are due
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+          ONLY: ${{ inputs.only }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          args="--mode $MODE"
+          if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
+          python tools/publish/publish_youtube.py $args
