@@ -13,10 +13,10 @@ on:
     # Runs AFTER the manually scheduled posts (~13:01-13:02 IST), so those always
     # win and this run only fills the gaps: anything already on the account is
     # skipped by the caption dedupe. Move these earlier once manual scheduling stops.
-    - cron: "5 6 * * *"    # 12:05 IST - the noon batch (Class 10-12 parallel posts)
-    - cron: "31 6 * * *"   # 12:31 IST - second attempt (GitHub's scheduler can skip/delay)
+    - cron: "5 6 * * *"    # 11:35 IST - early tick (before the noon batch is due)
+    - cron: "31 6 * * *"   # 12:01 IST - first catch after the 12:00 batch
     - cron: "41 7 * * *"   # 13:11 IST - the day's post
-    - cron: "15 8 * * *"   # 14:15 IST - second attempt
+    - cron: "15 8 * * *"   # 13:45 IST - second attempt
     - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
     - cron: "0 11 * * *"   # 16:30 IST - final attempt of the day
   workflow_dispatch:
