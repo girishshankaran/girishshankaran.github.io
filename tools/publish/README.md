@@ -34,12 +34,13 @@ Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
 
 ## Running it
 
-CI runs `.github/workflows/publish.yml` (and `publish_youtube.yml`) six times a day —
-12:05, 12:31, 13:11, 14:15, 15:00 and 16:30 IST — so a GitHub scheduler hiccup costs a
-delay, not a lost post (the 36 h catch-up window is the final safety net). All runs are
-safe: a post is only due once its time has passed, and anything already on the account
-is skipped. Trigger it manually from the Actions tab to choose a mode (`dry-run`,
-`check`, `publish`) or a single video.
+CI runs `.github/workflows/publish.yml` six times a day — 12:05, 12:31, 13:11,
+14:15, 15:00 and 16:30 IST — with a job per platform (Instagram and YouTube), so a
+GitHub scheduler hiccup costs a delay, not a lost post (the 36 h catch-up window is
+the final safety net). All runs are safe: a post is only due once its time has
+passed, and anything already on the account or channel is skipped. Trigger it
+manually from the Actions tab to choose a mode (`dry-run`, `check`, `publish`) or a
+single video.
 
 ### Handover from manual scheduling
 
@@ -66,11 +67,14 @@ IG_ACCESS_TOKEN=... python3 tools/publish/publish_instagram.py --mode check --on
 `check` uploads the video and waits for Instagram to process it, but does not
 publish - useful for confirming a video is accepted before its date.
 
-## YouTube Shorts (publish_youtube.yml)
+## YouTube Shorts (publish-youtube job in publish.yml)
 
-Same crons and the same 36 h catch-up as Instagram, but uploads through the
-YouTube Data API v3 (`videos.insert`, resumable). Dedupe compares the **title**
-against the channel's 25 most recent uploads. One-time setup:
+Published by the `publish-youtube` job inside `publish.yml`, on the same six crons
+and the same 36 h catch-up as Instagram (`publish_youtube.yml` is dispatch-only —
+GitHub never fired that workflow's own schedule, so scheduling lives where it is
+proven to fire). Uploads go through the YouTube Data API v3 (`videos.insert`,
+resumable). Dedupe compares the **title** against the channel's 25 most recent
+uploads. One-time setup:
 
 1. In [Google Cloud](https://console.cloud.google.com/): create a project, enable
    **YouTube Data API v3**, set up the **OAuth consent screen** (External; add your
@@ -109,7 +113,9 @@ post - but for on-time posting, trigger the workflows from outside:
    - **Headers:** `Authorization: Bearer <PAT>`, `Accept: application/vnd.github+json`
    - **Body:** `{"ref": "master", "inputs": {"mode": "publish"}}`
    - **Schedule:** daily at 12:01 Asia/Kolkata
-3. Duplicate the job for `publish_youtube.yml`.
+3. One job is enough: its dispatch runs both the Instagram and YouTube jobs. (A
+   second job dispatching `publish_youtube.yml` still works if you ever want a
+   YouTube-only trigger.)
 
 GitHub's own crons stay in place as a second line of defence, and the 36 h catch-up
 window remains the final safety net.
