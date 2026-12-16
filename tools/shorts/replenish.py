@@ -2,7 +2,7 @@
 """Replenish the short-video pipeline from the content bank.
 
 Takes N unused specs from tools/shorts/content_bank.json, renders the MP4s into
-videos/ (served from this public repo via raw.githubusercontent.com), appends
+the solvecraft-posts repo (served via raw.githubusercontent.com), appends
 matching entries to tools/publish/schedule.json and
 tools/publish/schedule_youtube.json (continuing the daily 13:00 IST cadence
 after the last scheduled date), and removes the consumed specs from the bank.
@@ -31,7 +31,7 @@ BANK = os.path.join(HERE, "content_bank.json")
 SCHED_IG = os.path.join(ROOT, "tools", "publish", "schedule.json")
 SCHED_YT = os.path.join(ROOT, "tools", "publish", "schedule_youtube.json")
 VIDEOS_DIR = os.path.join(ROOT, "videos")
-RAW_BASE = "https://raw.githubusercontent.com/girishshankaran/girishshankaran.github.io/master/videos/"
+RAW_BASE = "https://raw.githubusercontent.com/girishshankaran/solvecraft-posts/main/"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.girishks.snapsolve"
 LEARN_INDEX = "https://zetashiftlabs.com/learn/"
 PUBLISH_TIME = "13:00"
@@ -131,6 +131,8 @@ def main(argv=None):
                     help="Maths, Physics, Chemistry, Biology, Computer Science or Any (default).")
     ap.add_argument("--topic", default="", help="Optional free-text topic filter.")
     ap.add_argument("--seed", type=int, default=None, help="Optional random seed for repeatable picks.")
+    ap.add_argument("--videos-dir", default=VIDEOS_DIR,
+                    help="Directory to write rendered MP4s into (default: ./videos).")
     ap.add_argument("--dry-run", action="store_true", help="Show what would be added; render and write nothing.")
     a = ap.parse_args(argv)
 
@@ -180,7 +182,8 @@ def main(argv=None):
     next_date = datetime.strptime(last_iso, "%Y-%m-%d") + timedelta(days=1)
 
     gen = load_generator()
-    os.makedirs(VIDEOS_DIR, exist_ok=True)
+    videos_dir = os.path.abspath(a.videos_dir)
+    os.makedirs(videos_dir, exist_ok=True)
     fonts = gen.load_fonts()
     qr_img = gen.build_qr_image(400)
 
@@ -195,7 +198,7 @@ def main(argv=None):
         full["iso_date"] = iso
         full["date"] = f"{day.strftime('%b')} {day.day}"
         full["palette_idx"] = (num - 55) % len(gen.PALETTES)
-        out_mp4 = os.path.join(VIDEOS_DIR, filename)
+        out_mp4 = os.path.join(videos_dir, filename)
         print(f"Rendering {filename} ({iso}) ...", flush=True)
         if not a.dry_run:
             gen.render_short(full, out_mp4, fonts, qr_img)

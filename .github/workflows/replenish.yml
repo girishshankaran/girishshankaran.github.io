@@ -1,8 +1,9 @@
 # Auto-replenishes the shorts pipeline from tools/shorts/content_bank.json.
-# Takes the next N specs from the bank, renders the MP4s into videos/ (served
-# from this public repo via raw.githubusercontent.com), and appends schedule
-# entries to schedule.json / schedule_youtube.json continuing the daily run.
-# When the bank is empty this is a no-op - add new specs to the bank to top up.
+# Takes the next N specs from the bank, renders the MP4s into the public
+# solvecraft-posts repo (served via raw.githubusercontent.com), pushes them
+# there, and appends schedule entries to schedule.json / schedule_youtube.json
+# continuing the daily run. When the bank is empty this is a no-op - add new
+# specs to the bank to top up.
 name: Replenish shorts queue
 
 on:
@@ -61,6 +62,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check for solvecraft-posts token
+        env:
+          POSTS_PUSH_TOKEN: ${{ secrets.POSTS_PUSH_TOKEN }}
+        run: |
+          if [ -z "$POSTS_PUSH_TOKEN" ]; then
+            echo "::error::Missing repo secret POSTS_PUSH_TOKEN (needs Contents: Read and write on girishshankaran/solvecraft-posts)."
+            exit 1
+          fi
+      - name: Checkout solvecraft-posts
+        uses: actions/checkout@v4
+        with:
+          repository: girishshankaran/solvecraft-posts
+          token: ${{ secrets.POSTS_PUSH_TOKEN }}
+          ref: main
+          path: solvecraft-posts
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -88,15 +104,26 @@ jobs:
             --board "$BOARD" \
             --class "$CLASS_LEVEL" \
             --subject "$SUBJECT" \
-            --topic "$TOPIC"
+            --topic "$TOPIC" \
+            --videos-dir "$GITHUB_WORKSPACE/solvecraft-posts"
       - name: Commit and push
         run: |
+          cd solvecraft-posts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d videos ]; then git add videos; fi
+          git add -- '*.mp4'
+          if git diff --cached --quiet; then
+            echo "No new videos to push to solvecraft-posts (content bank empty?)."
+            exit 0
+          fi
+          git commit -m "Add shorts from replenish pipeline"
+          git push
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tools/publish/schedule.json tools/publish/schedule_youtube.json tools/shorts/content_bank.json
           if git diff --cached --quiet; then
-            echo "Nothing to commit (content bank empty?)."
+            echo "Nothing to commit in site repo."
             exit 0
           fi
           git commit -m "Replenish shorts queue from content bank"

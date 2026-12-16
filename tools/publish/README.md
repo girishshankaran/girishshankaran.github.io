@@ -1,9 +1,9 @@
 # Scheduled Instagram Reels
 
 Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
-(Instagram Login product, `graph.instagram.com`). Older videos live in the
-`girishshankaran/solvecraft-posts` repo; replenished ones live in this repo's
-`videos/` folder (each schedule entry can carry its own `video_url`). Both are
+(Instagram Login product, `graph.instagram.com`). All videos live in the public
+`girishshankaran/solvecraft-posts` repo (new schedule entries can carry their own
+`video_url`; older entries fall back to the publisher's default base URL). They are
 read from `raw.githubusercontent.com`.
 
 ## Files
@@ -112,14 +112,22 @@ from the CBSE/ICSE Class X–XII content bank. Each run:
 1. randomly picks `count` specs from `tools/shorts/content_bank.json` (filtered by the
    selected board/class/subject/topic); specs declare `subject`, `board` and `class`
    (older specs fall back to parsing `badge`);
-2. renders them with `tools/shorts/generate_shorts.py` into `videos/` in this repo
-   (public, so the publishers fetch them from `raw.githubusercontent.com`; new schedule
-   entries carry their own `video_url`, older entries still use the
-   `solvecraft-posts` base URL);
+2. renders them with `tools/shorts/generate_shorts.py` into the checked-out
+   `girishshankaran/solvecraft-posts` repo (public, so the publishers fetch them from
+   `raw.githubusercontent.com`; new schedule entries carry a `video_url` pointing at
+   `solvecraft-posts/main/`);
 3. appends entries to `schedule.json` and `schedule_youtube.json`, continuing the daily
    13:00 IST cadence from the day after the current last date; and
-4. commits + pushes the new MP4s, schedules and the trimmed bank (using the workflow's
-   built-in `GITHUB_TOKEN` — no extra secret).
+4. commits + pushes the new MP4s to `solvecraft-posts` (main), then commits + pushes the
+   schedules and trimmed bank here.
+
+This workflow needs a repo secret `POSTS_PUSH_TOKEN`: a fine-grained PAT with
+**Contents: Read and write** on `girishshankaran/solvecraft-posts` (the built-in
+`GITHUB_TOKEN` cannot push to another repo). Add it with:
+
+```sh
+gh secret set POSTS_PUSH_TOKEN --repo girishshankaran/girishshankaran.github.io
+```
 
 When the bank is empty the run is a no-op. Top up `tools/shorts/content_bank.json`
 (`stem`, `slug`, `board`, `class` (10/11/12, optional if `badge` says `CLASS 10`),
