@@ -104,9 +104,14 @@ like Instagram, and anything already on the channel is skipped.
 
 `.github/workflows/replenish.yml` keeps the runway full. It runs every Sunday at
 09:00 IST and can be triggered on demand (Actions → *Replenish shorts queue* → Run
-workflow with a `count`). Each run:
+workflow). Optional inputs filter the selection: `board` (CBSE/ICSE/Any),
+`class_level` (10/11/12/Any), `subject` (Maths/Physics/Chemistry/Biology/Computer
+Science/Any) and a free-text `topic`. Any/blank inputs randomly pick matching specs
+from the CBSE/ICSE Class X–XII content bank. Each run:
 
-1. takes the next `count` specs from `tools/shorts/content_bank.json`;
+1. randomly picks `count` specs from `tools/shorts/content_bank.json` (filtered by the
+   selected board/class/subject/topic); specs declare `subject`, `board` and `class`
+   (older specs fall back to parsing `badge`);
 2. renders them with `tools/shorts/generate_shorts.py` into `videos/` in this repo
    (public, so the publishers fetch them from `raw.githubusercontent.com`; new schedule
    entries carry their own `video_url`, older entries still use the
@@ -117,12 +122,14 @@ workflow with a `count`). Each run:
    built-in `GITHUB_TOKEN` — no extra secret).
 
 When the bank is empty the run is a no-op. Top up `tools/shorts/content_bank.json`
-(`stem`, `slug`, `board`, `badge`, `subject`, `title`, `subtitle`, `step1`, `step2`,
-`answer`, `ig_caption`, `yt_title`, `yt_hashtags`) and the next run extends the
-schedule. Replenished shorts link to the Learn index (`/learn/`) rather than a
-per-topic Learn page.
+(`stem`, `slug`, `board`, `class` (10/11/12, optional if `badge` says `CLASS 10`),
+`badge`, `subject`, `title`, `subtitle`, `step1`, `step2`, `answer`, `ig_caption`,
+`yt_title`, `yt_hashtags`) and the next run extends the schedule. For CBSE & ICSE
+specs use `"board": "CBSE & ICSE"`; the filters match either board. Replenished
+shorts link to the Learn index (`/learn/`) rather than a per-topic Learn page.
 
-Local test: `python3 tools/shorts/replenish.py --count 1 --dry-run`.
+Local test: `python3 tools/shorts/replenish.py --count 1 --dry-run`
+(filtered example: `--board ICSE --class 12 --subject Physics --topic optics`).
 
 ## External cron (recommended - GitHub's scheduler is best-effort)
 

@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """Replenish the short-video pipeline from the content bank.
 
-Takes the next N unused specs from tools/shorts/content_bank.json, renders the
-MP4s into videos/ (served from this public repo via raw.githubusercontent.com),
-appends matching entries to tools/publish/schedule.json and
+Takes N unused specs from tools/shorts/content_bank.json, renders the MP4s into
+videos/ (served from this public repo via raw.githubusercontent.com), appends
+matching entries to tools/publish/schedule.json and
 tools/publish/schedule_youtube.json (continuing the daily 13:00 IST cadence
 after the last scheduled date), and removes the consumed specs from the bank.
 
+Specs are filtered by optional board / class / subject / topic inputs and the
+final selection is made randomly from the matching specs. Omitted filters
+accept any spec from the CBSE/ICSE Class X-XII curriculum bank.
+
 Usage:
   python3 tools/shorts/replenish.py --count 7
+  python3 tools/shorts/replenish.py --count 7 --board CBSE --class 10 --subject Maths
   python3 tools/shorts/replenish.py --count 7 --dry-run
 """
 import argparse
 import importlib.util
 import json
 import os
+import random
 import re
 import sys
 from datetime import datetime, timedelta
@@ -50,9 +56,81 @@ def yt_description(spec):
     )
 
 
+CLASS_ALIASES = {
+    "x": "10", "10": "10", "class 10": "10", "class x": "10",
+    "xi": "11", "11": "11", "class 11": "11", "class xi": "11",
+    "xii": "12", "12": "12", "class 12": "12", "class xii": "12",
+}
+SUBJECT_ALIASES = {
+    "math": "maths", "maths": "maths", "mathematics": "maths",
+    "physics": "physics", "chemistry": "chemistry", "biology": "biology",
+    "cs": "computer science", "computer science": "computer science",
+    "computer": "computer science", "informatics practices": "computer science",
+}
+
+
+def _norm(value):
+    return re.sub(r"\s+", " ", str(value or "").strip().lower())
+
+
+def spec_classes(spec):
+    raw = _norm(spec.get("class") or spec.get("grade") or spec.get("class_level"))
+    values = set()
+    if raw:
+        alias = CLASS_ALIASES.get(raw)
+        if alias:
+            values.add(alias)
+        values.update(re.findall(r"\b(?:10|11|12)\b", raw))
+        for token in re.findall(r"\b(xii|xi|x)\b", raw):
+            values.add(CLASS_ALIASES[token])
+    badge = _norm(spec.get("badge"))
+    values.update(re.findall(r"\b(?:10|11|12)\b", badge))
+    return values
+
+
+def spec_boards(spec):
+    text = f"{_norm(spec.get('board'))} {_norm(spec.get('badge'))}"
+    boards = set()
+    if "cbse" in text:
+        boards.add("cbse")
+    if "icse" in text:
+        boards.add("icse")
+    return boards
+
+
+def spec_subject(spec):
+    raw = _norm(spec.get("subject"))
+    return SUBJECT_ALIASES.get(raw, raw)
+
+
+def matches_spec(spec, board, class_level, subject, topic):
+    if board and board not in spec_boards(spec):
+        return False
+    wanted_class = CLASS_ALIASES.get(_norm(class_level), _norm(class_level))
+    if wanted_class and wanted_class not in spec_classes(spec):
+        return False
+    wanted_subject = SUBJECT_ALIASES.get(_norm(subject), _norm(subject))
+    if wanted_subject and wanted_subject != spec_subject(spec):
+        return False
+    if topic:
+        haystack = " ".join(_norm(spec.get(k)) for k in (
+            "title", "subtitle", "slug", "stem", "li_hook", "subject", "badge"
+        ))
+        if topic not in haystack:
+            return False
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--count", type=int, default=7, help="How many specs to take from the content bank.")
+    ap.add_argument("--board", default="Any", help="CBSE, ICSE or Any (default).")
+    ap.add_argument("--class", dest="class_level", default="Any",
+                    help="Class 10/X, 11/XI, 12/XII or Any (default).")
+    ap.add_argument("--subject", default="Any",
+                    help="Maths, Physics, Chemistry, Biology, Computer Science or Any (default).")
+    ap.add_argument("--topic", default="", help="Optional free-text topic filter.")
+    ap.add_argument("--seed", type=int, default=None, help="Optional random seed for repeatable picks.")
     ap.add_argument("--dry-run", action="store_true", help="Show what would be added; render and write nothing.")
     a = ap.parse_args(argv)
 
@@ -64,15 +142,42 @@ def main(argv=None):
         print("Content bank is empty - add new specs to tools/shorts/content_bank.json first.")
         return 0
 
+    board = _norm(a.board)
+    if board in ("", "any", "auto"):
+        board = ""
+    class_level = _norm(a.class_level)
+    if class_level in ("", "any", "auto"):
+        class_level = ""
+    subject = _norm(a.subject)
+    if subject in ("", "any", "auto"):
+        subject = ""
+    topic = _norm(a.topic)
+
+    candidates = [
+        (i, spec) for i, spec in enumerate(bank)
+        if matches_spec(spec, board, class_level, subject, topic)
+    ]
+    if not candidates:
+        print("No specs in the content bank match the selected "
+              f"board={a.board!r} class={a.class_level!r} subject={a.subject!r} topic={a.topic!r}.")
+        return 1
+
+    count = max(0, a.count)
+    if count == 0:
+        print("Nothing to do (count=0).")
+        return 0
+
+    rng = random.Random(a.seed)
+    rng.shuffle(candidates)
+    chosen = candidates[:count]
+    take = [spec for _, spec in chosen]
+    chosen_indices = {i for i, _ in chosen}
+    remaining = [spec for i, spec in enumerate(bank) if i not in chosen_indices]
+
     nums = [int(m.group(1)) for e in ig if (m := re.search(r"short(\d+)_", e["video"]))]
     next_num = max(nums) + 1 if nums else 62
     last_iso = max(e["date"] for e in ig)
     next_date = datetime.strptime(last_iso, "%Y-%m-%d") + timedelta(days=1)
-
-    take = bank[: max(0, a.count)]
-    if not take:
-        print("Nothing to do (count=0).")
-        return 0
 
     gen = load_generator()
     os.makedirs(VIDEOS_DIR, exist_ok=True)
@@ -131,11 +236,11 @@ def main(argv=None):
         json.dump(yt, f, ensure_ascii=False, indent=2)
         f.write("\n")
     with open(BANK, "w", encoding="utf-8") as f:
-        json.dump(bank[len(take):], f, ensure_ascii=False, indent=2)
+        json.dump(remaining, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
     print(f"Rendered {len(take)} shorts; schedule now runs to {ig[-1]['date']}; "
-          f"content bank has {len(bank) - len(take)} specs left.")
+          f"content bank has {len(remaining)} specs left.")
     return 0
 
 
