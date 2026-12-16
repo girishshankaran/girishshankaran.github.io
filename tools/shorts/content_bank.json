@@ -1,20 +1,5 @@
 [
   {
-    "stem": "dice_probability_sum7",
-    "slug": "dice-probability-sum-7",
-    "board": "CBSE & ICSE",
-    "badge": "CLASS 10 • CBSE & ICSE",
-    "subject": "Maths",
-    "title": "Dice probability",
-    "subtitle": "Two dice are rolled.\nP(sum = 7) = ?",
-    "step1": "6 ways: (1,6) → (6,1)",
-    "step2": "P = 6 ÷ 36",
-    "answer": "P = 1/6",
-    "ig_caption": "Class 10 maths 🎲 Two dice are rolled: 6 of the 36 outcomes add to 7, so P(sum = 7) = 6 ÷ 36 = 1/6.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Probability #SolveCraft #Reels",
-    "yt_title": "Probability: sum of 7 with two dice (Class 10)",
-    "yt_hashtags": "#Shorts #SolveCraft #Class10 #CBSE #ICSE #Probability"
-  },
-  {
     "stem": "speed_of_light_glass",
     "slug": "speed-of-light-in-glass",
     "board": "CBSE",

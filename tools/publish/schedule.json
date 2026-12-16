@@ -172,5 +172,12 @@
     "time": "13:00",
     "video": "short54_java_increment.mp4",
     "caption": "Class 10 ICSE Computer Applications 💻 Start with a = 5: in a++ + ++a, a++ uses 5 (a becomes 6), then ++a increments to 7 and uses 7. So b = 5 + 7 = 12 and a = 7.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #ICSE #Java #ComputerApplications #SolveCraft #Reels"
+  },
+  {
+    "date": "2027-01-09",
+    "time": "13:00",
+    "video": "short62_dice_probability_sum7.mp4",
+    "caption": "Class 10 maths 🎲 Two dice are rolled: 6 of the 36 outcomes add to 7, so P(sum = 7) = 6 ÷ 36 = 1/6.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class10 #CBSE #ICSE #Probability #SolveCraft #Reels",
+    "video_url": "https://raw.githubusercontent.com/girishshankaran/girishshankaran.github.io/master/videos/short62_dice_probability_sum7.mp4"
   }
 ]

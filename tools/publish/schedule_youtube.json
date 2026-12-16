@@ -422,5 +422,21 @@
       "Java",
       "ComputerApplications"
     ]
+  },
+  {
+    "date": "2027-01-09",
+    "time": "13:00",
+    "video": "short62_dice_probability_sum7.mp4",
+    "title": "Probability: sum of 7 with two dice (Class 10)",
+    "description": "Class 10 maths 🎲 Two dice are rolled: 6 of the 36 outcomes add to 7, so P(sum = 7) = 6 ÷ 36 = 1/6.\n\nMore worked examples and practice questions: https://zetashiftlabs.com/learn/\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class10 #CBSE #ICSE #Probability",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class10",
+      "CBSE",
+      "ICSE",
+      "Probability"
+    ],
+    "video_url": "https://raw.githubusercontent.com/girishshankaran/girishshankaran.github.io/master/videos/short62_dice_probability_sum7.mp4"
   }
 ]
