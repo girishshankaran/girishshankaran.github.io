@@ -221,7 +221,7 @@ def main(argv=None):
 
     failures = 0
     for e in due:
-        url = base.rstrip("/") + "/" + e["video"]
+        url = e.get("video_url") or (base.rstrip("/") + "/" + e["video"])
         log(f"\n== {e['date']} {e['time']}  {e['video']}")
         log(f"   title: {e['title']}")
         if a.mode == "dry-run":

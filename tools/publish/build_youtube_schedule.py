@@ -92,6 +92,8 @@ def main():
         entry = {"date": e["date"], "time": e["time"], "video": video,
                  "title": title, "description": desc,
                  "tags": [t.lstrip("#") for t in desc.splitlines()[-1].split() if t.startswith("#")]}
+        if "video_url" in e:
+            entry["video_url"] = e["video_url"]
         if "privacy" in e:
             entry["privacy"] = e["privacy"]
         entries.append(entry)

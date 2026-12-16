@@ -262,7 +262,7 @@ def index_page():
 {FOOT}"""
     return head(title, desc, url, jsonld) + body
 
-IGNORE = shutil.ignore_patterns(".git", ".github", ".venv", "venv", "tools", "_site", "__pycache__", "node_modules", ".DS_Store", "learn")
+IGNORE = shutil.ignore_patterns(".git", ".github", ".venv", "venv", "tools", "_site", "__pycache__", "node_modules", ".DS_Store", "learn", "videos")
 NEED = ("slug", "subject", "level", "title", "desc", "lead", "problem", "idea", "steps", "answer", "mistakes", "practice", "date")
 
 def validate():

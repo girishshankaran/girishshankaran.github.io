@@ -1,0 +1,54 @@
+# Auto-replenishes the shorts pipeline from tools/shorts/content_bank.json.
+# Takes the next N specs from the bank, renders the MP4s into videos/ (served
+# from this public repo via raw.githubusercontent.com), and appends schedule
+# entries to schedule.json / schedule_youtube.json continuing the daily run.
+# When the bank is empty this is a no-op - add new specs to the bank to top up.
+name: Replenish shorts queue
+
+on:
+  schedule:
+    - cron: "30 3 * * 0"   # 09:00 IST every Sunday
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many shorts to render from the content bank"
+        default: "7"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "replenish-shorts"
+  cancel-in-progress: false
+
+jobs:
+  replenish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --quiet pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - name: Render next shorts from the content bank
+        run: python3 tools/shorts/replenish.py --count "${{ inputs.count || '7' }}"
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d videos ]; then git add videos; fi
+          git add tools/publish/schedule.json tools/publish/schedule_youtube.json tools/shorts/content_bank.json
+          if git diff --cached --quiet; then
+            echo "Nothing to commit (content bank empty?)."
+            exit 0
+          fi
+          git commit -m "Replenish shorts queue from content bank"
+          git push
