@@ -1,9 +1,10 @@
 # Scheduled Instagram Reels
 
 Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
-(Instagram Login product, `graph.instagram.com`). The videos live in the
-`girishshankaran/solvecraft-posts` repo and are read from
-`raw.githubusercontent.com`, so this repo only holds the schedule and the code.
+(Instagram Login product, `graph.instagram.com`). Older videos live in the
+`girishshankaran/solvecraft-posts` repo; replenished ones live in this repo's
+`videos/` folder (each schedule entry can carry its own `video_url`). Both are
+read from `raw.githubusercontent.com`.
 
 ## Files
 
@@ -98,6 +99,30 @@ uploads. One-time setup:
 Notes: default API quota allows ~6 uploads/day (we use 1); `mode=check` validates
 credentials without uploading; a video that misses its day is caught up within 36 h
 like Instagram, and anything already on the channel is skipped.
+
+## Replenishing the queue (replenish.yml)
+
+`.github/workflows/replenish.yml` keeps the runway full. It runs every Sunday at
+09:00 IST and can be triggered on demand (Actions → *Replenish shorts queue* → Run
+workflow with a `count`). Each run:
+
+1. takes the next `count` specs from `tools/shorts/content_bank.json`;
+2. renders them with `tools/shorts/generate_shorts.py` into `videos/` in this repo
+   (public, so the publishers fetch them from `raw.githubusercontent.com`; new schedule
+   entries carry their own `video_url`, older entries still use the
+   `solvecraft-posts` base URL);
+3. appends entries to `schedule.json` and `schedule_youtube.json`, continuing the daily
+   13:00 IST cadence from the day after the current last date; and
+4. commits + pushes the new MP4s, schedules and the trimmed bank (using the workflow's
+   built-in `GITHUB_TOKEN` — no extra secret).
+
+When the bank is empty the run is a no-op. Top up `tools/shorts/content_bank.json`
+(`stem`, `slug`, `board`, `badge`, `subject`, `title`, `subtitle`, `step1`, `step2`,
+`answer`, `ig_caption`, `yt_title`, `yt_hashtags`) and the next run extends the
+schedule. Replenished shorts link to the Learn index (`/learn/`) rather than a
+per-topic Learn page.
+
+Local test: `python3 tools/shorts/replenish.py --count 1 --dry-run`.
 
 ## External cron (recommended - GitHub's scheduler is best-effort)
 
