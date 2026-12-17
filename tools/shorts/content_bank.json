@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "stem": "definite_integral_sin_x",
+    "slug": "definite-integral-sin-x-0-pi-2",
+    "board": "CBSE",
+    "class": "12",
+    "badge": "CLASS 12 • CBSE",
+    "subject": "Maths",
+    "title": "Integral of\nsin x",
+    "subtitle": "Evaluate sin x from\nx = 0 to x = π/2.",
+    "step1": "Antiderivative: −cos x",
+    "step2": "= −cos(π/2) + cos(0)",
+    "answer": "= 0 + 1 = 1",
+    "ig_caption": "Class 12 maths 📈 Definite integral of sin x from 0 to π/2: [−cos x] from 0 to π/2 = −cos(π/2) + cos 0 = 0 + 1 = 1.\nScan the QR or find SolveCraft on Google Play 📲 Link in bio!\n#Class12 #CBSE #Maths #Integration #DefiniteIntegrals #SolveCraft #Reels",
+    "yt_title": "Definite integral of sin x from 0 to π/2 = 1 (Class 12 CBSE Maths)",
+    "yt_hashtags": "#Shorts #SolveCraft #Class12 #CBSE #Maths #Integration #DefiniteIntegrals"
+  }
+]
