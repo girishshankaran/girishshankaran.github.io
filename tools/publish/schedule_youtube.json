@@ -765,5 +765,22 @@
       "CurrentElectricity"
     ],
     "video_url": "https://raw.githubusercontent.com/girishshankaran/solvecraft-posts/main/short82_parallel_resistance_6_3.mp4"
+  },
+  {
+    "date": "2027-01-30",
+    "time": "13:00",
+    "video": "short83_definite_integral_sin_x.mp4",
+    "title": "Definite integral of sin x from 0 to π/2 = 1 (Class 12 CBSE Maths)",
+    "description": "Class 12 maths 📈 Definite integral of sin x from 0 to π/2: [−cos x] from 0 to π/2 = −cos(π/2) + cos 0 = 0 + 1 = 1.\n\nMore worked examples and practice questions: https://zetashiftlabs.com/learn/\n\nSnap a photo of any Math, Physics, Chemistry or CS problem and get a step-by-step solution with SolveCraft.\nGet the app: https://play.google.com/store/apps/details?id=com.girishks.snapsolve\n\n#Shorts #SolveCraft #Class12 #CBSE #Maths #Integration #DefiniteIntegrals",
+    "tags": [
+      "Shorts",
+      "SolveCraft",
+      "Class12",
+      "CBSE",
+      "Maths",
+      "Integration",
+      "DefiniteIntegrals"
+    ],
+    "video_url": "https://raw.githubusercontent.com/girishshankaran/solvecraft-posts/main/short83_definite_integral_sin_x.mp4"
   }
 ]
