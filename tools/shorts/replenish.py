@@ -201,12 +201,16 @@ def main(argv=None):
     chosen_indices = {i for i, _ in chosen}
     remaining = [spec for i, spec in enumerate(bank) if i not in chosen_indices]
 
+    videos_dir = os.path.abspath(a.videos_dir)
     nums = [int(m.group(1)) for e in ig if (m := re.search(r"short(\d+)_", e["video"]))]
+    if os.path.isdir(videos_dir):
+        for name in os.listdir(videos_dir):
+            if (m := re.match(r"short(\d+)_", name)):
+                nums.append(int(m.group(1)))
     next_num = max(nums) + 1 if nums else 62
     slots = next_publish_slots(ig + yt, len(take))
 
     gen = load_generator()
-    videos_dir = os.path.abspath(a.videos_dir)
     os.makedirs(videos_dir, exist_ok=True)
     fonts = gen.load_fonts()
     qr_img = gen.build_qr_image(400)
