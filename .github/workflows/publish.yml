@@ -3,22 +3,27 @@
 # is today (IST) and its time has passed, so the scheduled triggers are just chances
 # to catch it: GitHub can start cron runs late, and publish mode never reposts a
 # caption (Instagram) or title (YouTube) that is already live.
-# Learn pages go live at 11:00 AM IST (static.yml); Reels post at 1:00 PM IST.
+# Learn pages go live at 11:00 AM IST (static.yml); scheduled posts go out at
+# 12:00 PM and 6:00 PM IST.
 # The YouTube Shorts workflow is dispatch-only: its own schedule never fired on
 # GitHub, so the YouTube job rides these proven crons instead.
 name: Publish scheduled posts
 
 on:
   schedule:
-    # Runs AFTER the manually scheduled posts (~13:01-13:02 IST), so those always
-    # win and this run only fills the gaps: anything already on the account is
-    # skipped by the caption dedupe. Move these earlier once manual scheduling stops.
-    - cron: "5 6 * * *"    # 11:35 IST - early tick (before the noon batch is due)
-    - cron: "31 6 * * *"   # 12:01 IST - first catch after the 12:00 batch
-    - cron: "41 7 * * *"   # 13:11 IST - the day's post
-    - cron: "15 8 * * *"   # 13:45 IST - second attempt
-    - cron: "30 9 * * *"   # 15:00 IST - retry in case the first run failed
-    - cron: "0 11 * * *"   # 16:30 IST - final attempt of the day
+    # Noon slot (12:00 IST): early tick, first catch, then retries.
+    - cron: "5 6 * * *"    # 11:35 IST - early tick (before the noon slot is due)
+    - cron: "31 6 * * *"   # 12:01 IST - first catch after the 12:00 slot
+    - cron: "41 7 * * *"   # 13:11 IST - retry
+    - cron: "15 8 * * *"   # 13:45 IST - retry
+    - cron: "30 9 * * *"   # 15:00 IST - retry
+    - cron: "0 11 * * *"   # 16:30 IST - late retry for the noon slot
+    # Evening slot (18:00 IST): same pattern.
+    - cron: "1 12 * * *"   # 17:31 IST - early tick (before the evening slot is due)
+    - cron: "31 12 * * *"  # 18:01 IST - first catch after the 18:00 slot
+    - cron: "15 13 * * *"  # 18:45 IST - retry
+    - cron: "30 14 * * *"  # 20:00 IST - retry
+    - cron: "0 16 * * *"   # 21:30 IST - late retry for the evening slot
   workflow_dispatch:
     inputs:
       mode:

@@ -1,6 +1,6 @@
 # Scheduled Instagram Reels
 
-Posts one Class 10 Reel a day at 1:00 PM IST through the Instagram API
+Posts two Reels a day at 12:00 PM and 6:00 PM IST through the Instagram API
 (Instagram Login product, `graph.instagram.com`). All videos live in the public
 `girishshankaran/solvecraft-posts` repo (new schedule entries can carry their own
 `video_url`; older entries fall back to the publisher's default base URL). They are
@@ -35,27 +35,19 @@ read from `raw.githubusercontent.com`.
 
 ## Running it
 
-CI runs `.github/workflows/publish.yml` six times a day — 12:05, 12:31, 13:11,
-14:15, 15:00 and 16:30 IST — with a job per platform (Instagram and YouTube), so a
-GitHub scheduler hiccup costs a delay, not a lost post (the 36 h catch-up window is
-the final safety net). All runs are safe: a post is only due once its time has
-passed, and anything already on the account or channel is skipped. Trigger it
-manually from the Actions tab to choose a mode (`dry-run`, `check`, `publish`) or a
-single video.
+CI runs `.github/workflows/publish.yml` eleven times a day — 11:35, 12:01,
+13:11, 13:45, 15:00, 16:30, 17:31, 18:01, 18:45, 20:00 and 21:30 IST — with a
+job per platform (Instagram and YouTube), so a GitHub scheduler hiccup costs a
+delay, not a lost post (the 36 h catch-up window is the final safety net). All
+runs are safe: a post is only due once its time has passed, and anything already
+on the account or channel is skipped. Trigger it manually from the Actions tab to
+choose a mode (`dry-run`, `check`, `publish`) or a single video.
 
-### Handover from manual scheduling
+### Manual scheduling retired
 
-Until recently the daily 1:00 PM posts were scheduled by hand in Instagram,
-using the ready-made captions in the `solvecraft-posts` repo
-(`captions_videos.md` … `captions_videos4.md`). Those keep running for now, so:
-
-- This workflow fires at **13:11 IST**, ten minutes *after* the manual posts
-  (~13:01 IST), so the manual ones always win and this run only fills gaps.
-- Never put the same date in both places without deleting the manual one first:
-  Instagram's scheduler does not dedupe, so the *manual* post would duplicate
-  ours. The dedupe here only protects this workflow.
-- When manual scheduling stops, delete the remaining manual posts for
-  20 Dec onward, then move the cron back to `"31 7 * * *"`.
+The older hand-scheduled Instagram posts have been replaced by the pipeline.
+Posts are now scheduled automatically two per day at 12:00 PM and 6:00 PM IST,
+and the caption/title dedupe protects against duplicates.
 
 
 Locally:
@@ -70,7 +62,7 @@ publish - useful for confirming a video is accepted before its date.
 
 ## YouTube Shorts (publish-youtube job in publish.yml)
 
-Published by the `publish-youtube` job inside `publish.yml`, on the same six crons
+Published by the `publish-youtube` job inside `publish.yml`, on the same crons
 and the same 36 h catch-up as Instagram (`publish_youtube.yml` is dispatch-only —
 GitHub never fired that workflow's own schedule, so scheduling lives where it is
 proven to fire). Uploads go through the YouTube Data API v3 (`videos.insert`,
@@ -116,8 +108,8 @@ from the CBSE/ICSE Class X–XII content bank. Each run:
    `girishshankaran/solvecraft-posts` repo (public, so the publishers fetch them from
    `raw.githubusercontent.com`; new schedule entries carry a `video_url` pointing at
    `solvecraft-posts/main/`);
-3. appends entries to `schedule.json` and `schedule_youtube.json`, continuing the daily
-   13:00 IST cadence from the day after the current last date; and
+3. appends entries to `schedule.json` and `schedule_youtube.json`, continuing the
+   two-per-day cadence (12:00 and 18:00 IST) after the last scheduled slot; and
 4. commits + pushes the new MP4s to `solvecraft-posts` (main), then commits + pushes the
    schedules and trimmed bank here.
 
@@ -152,10 +144,10 @@ post - but for on-time posting, trigger the workflows from outside:
    - **URL:** `POST https://api.github.com/repos/girishshankaran/girishshankaran.github.io/actions/workflows/publish.yml/dispatches`
    - **Headers:** `Authorization: Bearer <PAT>`, `Accept: application/vnd.github+json`
    - **Body:** `{"ref": "master", "inputs": {"mode": "publish"}}`
-   - **Schedule:** daily at 12:01 Asia/Kolkata
-3. One job is enough: its dispatch runs both the Instagram and YouTube jobs. (A
-   second job dispatching `publish_youtube.yml` still works if you ever want a
-   YouTube-only trigger.)
+   - **Schedule:** daily at 12:01 and 18:01 Asia/Kolkata
+3. Each dispatch runs both the Instagram and YouTube jobs. (A second job
+   dispatching `publish_youtube.yml` still works if you ever want a YouTube-only
+   trigger.)
 
 GitHub's own crons stay in place as a second line of defence, and the 36 h catch-up
 window remains the final safety net.

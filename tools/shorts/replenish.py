@@ -4,8 +4,9 @@
 Takes N unused specs from tools/shorts/content_bank.json, renders the MP4s into
 the solvecraft-posts repo (served via raw.githubusercontent.com), appends
 matching entries to tools/publish/schedule.json and
-tools/publish/schedule_youtube.json (continuing the daily 13:00 IST cadence
-after the last scheduled date), and removes the consumed specs from the bank.
+tools/publish/schedule_youtube.json (two slots per day, 12:00 and 18:00 IST,
+continuing after the last scheduled slot), and removes the consumed specs from
+the bank.
 
 Specs are filtered by optional board / class / subject / topic inputs and the
 final selection is made randomly from the matching specs. Omitted filters
@@ -34,7 +35,7 @@ VIDEOS_DIR = os.path.join(ROOT, "videos")
 RAW_BASE = "https://raw.githubusercontent.com/girishshankaran/solvecraft-posts/main/"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.girishks.snapsolve"
 LEARN_INDEX = "https://zetashiftlabs.com/learn/"
-PUBLISH_TIME = "13:00"
+PUBLISH_TIMES = ["12:00", "18:00"]
 
 
 def load_generator():
@@ -54,6 +55,30 @@ def yt_description(spec):
         f"Get the app: {PLAY_URL}\n\n"
         f"{spec['yt_hashtags']}"
     )
+
+
+def next_publish_slots(entries, count, times=PUBLISH_TIMES):
+    """Return the next `count` unused (date, time) datetimes after the schedule."""
+    def parse(e):
+        return datetime.strptime(f"{e['date']} {e['time']}", "%Y-%m-%d %H:%M")
+
+    occupied = {parse(e) for e in entries}
+    if occupied:
+        last_dt = max(occupied)
+        day = last_dt.date()
+    else:
+        day = datetime.now().date()
+        last_dt = datetime.combine(day, datetime.min.time())
+    slots = []
+    while len(slots) < count:
+        for t in times:
+            dt = datetime.strptime(f"{day.isoformat()} {t}", "%Y-%m-%d %H:%M")
+            if dt > last_dt and dt not in occupied:
+                slots.append(dt)
+                if len(slots) == count:
+                    break
+        day += timedelta(days=1)
+    return slots
 
 
 CLASS_ALIASES = {
@@ -178,8 +203,7 @@ def main(argv=None):
 
     nums = [int(m.group(1)) for e in ig if (m := re.search(r"short(\d+)_", e["video"]))]
     next_num = max(nums) + 1 if nums else 62
-    last_iso = max(e["date"] for e in ig)
-    next_date = datetime.strptime(last_iso, "%Y-%m-%d") + timedelta(days=1)
+    slots = next_publish_slots(ig + yt, len(take))
 
     gen = load_generator()
     videos_dir = os.path.abspath(a.videos_dir)
@@ -188,25 +212,25 @@ def main(argv=None):
     qr_img = gen.build_qr_image(400)
 
     new_ig, new_yt = [], []
-    for i, spec in enumerate(take):
+    for i, (spec, slot) in enumerate(zip(take, slots)):
         num = next_num + i
-        day = next_date + timedelta(days=i)
-        iso = day.strftime("%Y-%m-%d")
+        iso = slot.strftime("%Y-%m-%d")
+        time_str = slot.strftime("%H:%M")
         filename = f"short{num:02d}_{spec['stem']}.mp4"
         full = dict(spec)
         full["filename"] = filename
         full["iso_date"] = iso
-        full["date"] = f"{day.strftime('%b')} {day.day}"
+        full["date"] = f"{slot.strftime('%b')} {slot.day}"
         full["palette_idx"] = (num - 55) % len(gen.PALETTES)
         out_mp4 = os.path.join(videos_dir, filename)
-        print(f"Rendering {filename} ({iso}) ...", flush=True)
+        print(f"Rendering {filename} ({iso} {time_str}) ...", flush=True)
         if not a.dry_run:
             gen.render_short(full, out_mp4, fonts, qr_img)
             print(f"  done ({os.path.getsize(out_mp4) // 1024} KB)", flush=True)
         url = RAW_BASE + filename
         new_ig.append({
             "date": iso,
-            "time": PUBLISH_TIME,
+            "time": time_str,
             "video": filename,
             "caption": spec["ig_caption"],
             "video_url": url,
@@ -214,7 +238,7 @@ def main(argv=None):
         tags = [t.lstrip("#") for t in spec["yt_hashtags"].split() if t.startswith("#")]
         new_yt.append({
             "date": iso,
-            "time": PUBLISH_TIME,
+            "time": time_str,
             "video": filename,
             "title": spec["yt_title"],
             "description": yt_description(spec),
