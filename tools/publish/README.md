@@ -142,6 +142,36 @@ Setup (one-time):
    gh workflow run "Publish scheduled posts" -f mode=check
    ```
 
+### Posting as the ZetaShift Labs page
+
+The page is `linkedin.com/company/zetashift-labs` → `urn:li:organization:143633145`.
+Posting as the page needs the **Community Management API**, which LinkedIn vets
+before it hands out the scopes:
+
+1. The member who authorises the token must be an **ADMINISTRATOR** (or
+   `CONTENT_ADMINISTRATOR`) of the page.
+2. Under **Settings**, verify the app against the page, and make sure the page
+   itself is verified. Vetting checks the organisation's legal name, registered
+   address, website and a **business email on that domain**
+   (`support@zetashiftlabs.com`); personal email addresses are rejected.
+3. **Products → Community Management API → Request access** opens the access
+   request form. Approval grants **Development tier** (manage your own pages);
+   **Standard tier** needs a screen recording of the app on top of that. A rejected
+   app cannot re-apply — it has to be replaced by a new app.
+4. Once approved, get the token with
+   `--scope "openid profile w_organization_social r_organization_social"` and set
+   `LI_AUTHOR_URN=urn:li:organization:143633145`.
+
+The numeric page ID is visible in the public page HTML, which avoids the
+Organization Lookup API (that one needs `rw_organization_admin`):
+
+```sh
+curl -s https://www.linkedin.com/company/zetashift-labs/ | grep -o 'urn:li:organization:[0-9]*' | head -1
+```
+
+Until the page token exists the same publisher works unchanged from a personal
+profile (leave `LI_AUTHOR_URN` unset) — `schedule_linkedin.json` needs no rebuild.
+
 Notes:
 
 - **Token lifetime:** access tokens last 60 days (refresh tokens need special
