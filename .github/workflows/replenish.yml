@@ -1,9 +1,9 @@
 # Auto-replenishes the shorts pipeline from tools/shorts/content_bank.json.
 # Takes the next N specs from the bank, renders the MP4s into the public
 # solvecraft-posts repo (served via raw.githubusercontent.com), pushes them
-# there, and appends schedule entries to schedule.json / schedule_youtube.json
-# continuing the daily run. When the bank is empty this is a no-op - add new
-# specs to the bank to top up.
+# there, and appends schedule entries to schedule.json / schedule_youtube.json /
+# schedule_linkedin.json continuing the daily run. When the bank is empty this
+# is a no-op - add new specs to the bank to top up.
 name: Replenish shorts queue
 
 on:
@@ -121,7 +121,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/publish/schedule.json tools/publish/schedule_youtube.json tools/shorts/content_bank.json
+          git add tools/publish/schedule.json tools/publish/schedule_youtube.json tools/publish/schedule_linkedin.json tools/shorts/content_bank.json
           if git diff --cached --quiet; then
             echo "Nothing to commit in site repo."
             exit 0

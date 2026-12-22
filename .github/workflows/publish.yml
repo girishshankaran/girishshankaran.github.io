@@ -1,10 +1,12 @@
-# Publishes the day's scheduled Instagram Reels (tools/publish/schedule.json) and
-# YouTube Shorts (tools/publish/schedule_youtube.json). A post is due when its date
-# is today (IST) and its time has passed, so the scheduled triggers are just chances
-# to catch it: GitHub can start cron runs late, and publish mode never reposts a
-# caption (Instagram) or title (YouTube) that is already live.
+# Publishes the day's scheduled posts: Instagram Reels (tools/publish/schedule.json),
+# YouTube Shorts (tools/publish/schedule_youtube.json) and LinkedIn videos
+# (tools/publish/schedule_linkedin.json, noon slot only, one post per day). A post
+# is due when its date is today (IST) and its time has passed, so the scheduled
+# triggers are just chances to catch it: GitHub can start cron runs late, and
+# publish mode never reposts a caption (Instagram), title (YouTube) or ledgered
+# video (LinkedIn) that is already live.
 # Learn pages go live at 11:00 AM IST (static.yml); scheduled posts go out at
-# 12:00 PM and 6:00 PM IST.
+# 12:00 PM and 6:00 PM IST (LinkedIn once a day at 12:00 PM).
 # The YouTube Shorts workflow is dispatch-only: its own schedule never fired on
 # GitHub, so the YouTube job rides these proven crons instead.
 name: Publish scheduled posts
@@ -32,7 +34,7 @@ on:
         options: ["dry-run", "check", "publish"]
         default: "publish"
       only:
-        description: "Optional: act on one video file (present in both schedules) regardless of date"
+        description: "Optional: act on one video file (present in the schedules) regardless of date"
         required: false
         type: string
 
@@ -58,6 +60,8 @@ jobs:
           python-version: "3.12"
       - name: Check how long the Instagram token has left
         run: python tools/publish/check_token_expiry.py
+      - name: Check how long the LinkedIn token has left
+        run: python tools/publish/check_linkedin_token_expiry.py
 
   publish:
     runs-on: ubuntu-latest
@@ -104,3 +108,57 @@ jobs:
           args="--mode $MODE"
           if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
           python tools/publish/publish_youtube.py $args
+
+  # One LinkedIn post per day (the 12:00 IST slot). LinkedIn member tokens cannot
+  # read back the member's own posts and the Posts API has no idempotency key, so
+  # publish_linkedin.py records published post URNs in
+  # tools/publish/linkedin_published.json and this job commits that ledger.
+  publish-linkedin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish LinkedIn post that is due
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+          ONLY: ${{ inputs.only }}
+          LI_ACCESS_TOKEN: ${{ secrets.LI_ACCESS_TOKEN }}
+          LI_AUTHOR_URN: ${{ secrets.LI_AUTHOR_URN }}
+        run: |
+          if [ -z "$LI_ACCESS_TOKEN" ]; then
+            echo "::warning::LI_ACCESS_TOKEN is not set; skipping LinkedIn publishing. See tools/publish/README.md."
+            exit 0
+          fi
+          args="--mode $MODE"
+          if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
+          python tools/publish/publish_linkedin.py $args
+      - name: Commit LinkedIn publish ledger
+        if: always()
+        run: |
+          if [ -z "$(git status --porcelain tools/publish/linkedin_published.json)" ]; then
+            echo "Ledger unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/publish/linkedin_published.json
+          git commit -m "Record LinkedIn post published"
+          pushed=0
+          for attempt in 1 2 3; do
+            if git pull --rebase --quiet origin master && git push --quiet origin HEAD:master; then
+              pushed=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "::error::Could not push the LinkedIn publish ledger."
+            exit 1
+          fi

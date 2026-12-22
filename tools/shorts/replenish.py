@@ -5,8 +5,8 @@ Takes N unused specs from tools/shorts/content_bank.json, renders the MP4s into
 the solvecraft-posts repo (served via raw.githubusercontent.com), appends
 matching entries to tools/publish/schedule.json and
 tools/publish/schedule_youtube.json (two slots per day, 12:00 and 18:00 IST,
-continuing after the last scheduled slot), and removes the consumed specs from
-the bank.
+continuing after the last scheduled slot) plus tools/publish/schedule_linkedin.json
+(noon slot only, one post per day), and removes the consumed specs from the bank.
 
 Specs are filtered by optional board / class / subject / topic inputs and the
 final selection is made randomly from the matching specs. Omitted filters
@@ -29,13 +29,20 @@ from datetime import datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 BANK = os.path.join(HERE, "content_bank.json")
-SCHED_IG = os.path.join(ROOT, "tools", "publish", "schedule.json")
-SCHED_YT = os.path.join(ROOT, "tools", "publish", "schedule_youtube.json")
+PUBLISH_DIR = os.path.join(ROOT, "tools", "publish")
+SCHED_IG = os.path.join(PUBLISH_DIR, "schedule.json")
+SCHED_YT = os.path.join(PUBLISH_DIR, "schedule_youtube.json")
+SCHED_LI = os.path.join(PUBLISH_DIR, "schedule_linkedin.json")
 VIDEOS_DIR = os.path.join(ROOT, "videos")
 RAW_BASE = "https://raw.githubusercontent.com/girishshankaran/solvecraft-posts/main/"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.girishks.snapsolve"
 LEARN_INDEX = "https://zetashiftlabs.com/learn/"
 PUBLISH_TIMES = ["12:00", "18:00"]
+# LinkedIn gets the noon slot only: one post per day.
+LINKEDIN_TIMES = ["12:00"]
+
+sys.path.insert(0, PUBLISH_DIR)
+from linkedin_text import commentary_from_spec  # noqa: E402
 
 
 def load_generator():
@@ -164,6 +171,7 @@ def main(argv=None):
     bank = json.load(open(BANK, encoding="utf-8"))
     ig = json.load(open(SCHED_IG, encoding="utf-8"))
     yt = json.load(open(SCHED_YT, encoding="utf-8"))
+    li = json.load(open(SCHED_LI, encoding="utf-8")) if os.path.exists(SCHED_LI) else []
 
     if not bank:
         print("Content bank is empty - add new specs to tools/shorts/content_bank.json first.")
@@ -215,7 +223,7 @@ def main(argv=None):
     fonts = gen.load_fonts()
     qr_img = gen.build_qr_image(400)
 
-    new_ig, new_yt = [], []
+    new_ig, new_yt, new_li = [], [], []
     for i, (spec, slot) in enumerate(zip(take, slots)):
         num = next_num + i
         iso = slot.strftime("%Y-%m-%d")
@@ -249,28 +257,43 @@ def main(argv=None):
             "tags": tags,
             "video_url": url,
         })
+        if time_str in LINKEDIN_TIMES:
+            new_li.append({
+                "date": iso,
+                "time": time_str,
+                "video": filename,
+                "commentary": commentary_from_spec(spec),
+                "video_url": url,
+            })
 
     if a.dry_run:
-        print(f"Dry run: would render {len(take)} shorts.")
+        print(f"Dry run: would render {len(take)} shorts "
+              f"({len(new_li)} LinkedIn posts, noon slots).")
         for e in new_ig:
             print(f"  {e['date']} {e['time']}  {e['video']}")
         return 0
 
     ig.extend(new_ig)
     yt.extend(new_yt)
+    li.extend(new_li)
     ig.sort(key=lambda e: (e["date"], e["time"]))
     yt.sort(key=lambda e: (e["date"], e["time"]))
+    li.sort(key=lambda e: (e["date"], e["time"]))
     with open(SCHED_IG, "w", encoding="utf-8") as f:
         json.dump(ig, f, ensure_ascii=False, indent=2)
         f.write("\n")
     with open(SCHED_YT, "w", encoding="utf-8") as f:
         json.dump(yt, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    with open(SCHED_LI, "w", encoding="utf-8") as f:
+        json.dump(li, f, ensure_ascii=False, indent=2)
+        f.write("\n")
     with open(BANK, "w", encoding="utf-8") as f:
         json.dump(remaining, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"Rendered {len(take)} shorts; schedule now runs to {ig[-1]['date']}; "
+    print(f"Rendered {len(take)} shorts; IG/YT run to {ig[-1]['date']}, "
+          f"LinkedIn to {li[-1]['date'] if li else '-'}; "
           f"content bank has {len(remaining)} specs left.")
     return 0
 

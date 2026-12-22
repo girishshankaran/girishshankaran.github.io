@@ -4,7 +4,8 @@ Posts two Reels a day at 12:00 PM and 6:00 PM IST through the Instagram API
 (Instagram Login product, `graph.instagram.com`). All videos live in the public
 `girishshankaran/solvecraft-posts` repo (new schedule entries can carry their own
 `video_url`; older entries fall back to the publisher's default base URL). They are
-read from `raw.githubusercontent.com`.
+read from `raw.githubusercontent.com`. YouTube Shorts follow the same two slots;
+LinkedIn gets the noon slot only (one post a day) — see the LinkedIn section below.
 
 ## Files
 
@@ -12,12 +13,20 @@ read from `raw.githubusercontent.com`.
 | --- | --- |
 | `schedule.json` | One entry per post: `date`, `time` (IST), `video` file name, `caption` |
 | `schedule_youtube.json` | Same timing, plus `title` / `description` / `tags` for YouTube (built by `build_youtube_schedule.py`) |
+| `schedule_linkedin.json` | One entry per day (12:00 IST noon slot): `date`, `time`, `video`, `commentary` |
 | `publish_instagram.py` | dry-run / check / publish. Never posts the same caption twice |
 | `publish_youtube.py` | dry-run / check / publish for YouTube Shorts. Never uploads the same title twice |
+| `publish_linkedin.py` | dry-run / check / publish for LinkedIn videos. Skips anything already in the publish ledger |
 | `build_youtube_schedule.py` | Regenerates `schedule_youtube.json` from `schedule.json` + the caption files / shorts specs |
+| `build_linkedin_schedule.py` | Regenerates `schedule_linkedin.json` from `schedule.json` (noon slots, keeps hand-edited commentary) |
+| `linkedin_text.py` | Builds LinkedIn commentary from an Instagram caption or content-bank spec |
 | `get_yt_refresh_token.py` | One-time local helper that gets the YouTube OAuth refresh token |
-| `check_token_expiry.py` | Exits non-zero when the token has ≤10 days left, so GitHub emails you |
-| `token_expiry.txt` | The day (YYYY-MM-DD) you generated the current token - **not committed** |
+| `get_linkedin_token.py` | One-time local helper that gets a LinkedIn access token |
+| `check_token_expiry.py` | Exits non-zero when the Instagram token has ≤10 days left, so GitHub emails you |
+| `check_linkedin_token_expiry.py` | Same for the LinkedIn token |
+| `token_expiry.txt` | The day (YYYY-MM-DD) you generated the current Instagram token - **not committed** |
+| `linkedin_token_expiry.txt` | The day you generated the LinkedIn token - **not committed** |
+| `linkedin_published.json` | Ledger of published LinkedIn posts (video → post URN); committed by the publish workflow |
 
 ## One-time setup
 
@@ -37,11 +46,12 @@ read from `raw.githubusercontent.com`.
 
 CI runs `.github/workflows/publish.yml` eleven times a day — 11:35, 12:01,
 13:11, 13:45, 15:00, 16:30, 17:31, 18:01, 18:45, 20:00 and 21:30 IST — with a
-job per platform (Instagram and YouTube), so a GitHub scheduler hiccup costs a
-delay, not a lost post (the 36 h catch-up window is the final safety net). All
-runs are safe: a post is only due once its time has passed, and anything already
-on the account or channel is skipped. Trigger it manually from the Actions tab to
-choose a mode (`dry-run`, `check`, `publish`) or a single video.
+job per platform (Instagram, YouTube and LinkedIn), so a GitHub scheduler hiccup
+costs a delay, not a lost post (the 36 h catch-up window is the final safety net).
+All runs are safe: a post is only due once its time has passed, and anything
+already on the account, channel or LinkedIn ledger is skipped. Trigger it manually
+from the Actions tab to choose a mode (`dry-run`, `check`, `publish`) or a single
+video.
 
 ### Manual scheduling retired
 
@@ -92,6 +102,66 @@ Notes: default API quota allows ~6 uploads/day (we use 1); `mode=check` validate
 credentials without uploading; a video that misses its day is caught up within 36 h
 like Instagram, and anything already on the channel is skipped.
 
+## LinkedIn (publish-linkedin job in publish.yml)
+
+Posts **one video a day at 12:00 PM IST** (the noon slot from `schedule.json`) via
+the LinkedIn REST API: the Videos API uploads the MP4 from `solvecraft-posts`
+(initialize → PUT parts → finalize → wait for `AVAILABLE`), then the Posts API
+creates a public feed post with that video and the entry's `commentary`. The
+commentary is generated from the Instagram caption (`linkedin_text.py`): the
+worked-example line stays, Instagram's "Scan the QR / Link in bio" line is replaced
+with the Google Play CTA, and `#Reels` is dropped. Specs with `li_hook` / `li_body`
+use those instead.
+
+Setup (one-time):
+
+1. In the [LinkedIn Developer Portal](https://www.linkedin.com/developers/apps),
+   create an app (LinkedIn asks for a company page). Under **Products**, add
+   **Sign In with LinkedIn using OpenID Connect** (`openid profile`) and
+   **Share on LinkedIn** (`w_member_social`). To post as a **company page**, also
+   add the **Community Management API** (`w_organization_social`,
+   `r_organization_social` — access may need approval).
+2. Under **Auth → Authorized redirect URLs**, add `http://localhost:8765/callback`
+   (exact match). Copy the Client ID and Primary Client Secret.
+3. Get a token (opens the consent screen, catches the redirect on localhost):
+   ```sh
+   python3 tools/publish/get_linkedin_token.py --client-id ... --client-secret ...
+   # company page: add --scope "openid profile w_organization_social r_organization_social"
+   ```
+4. Add repo secrets:
+   ```sh
+   gh secret set LI_ACCESS_TOKEN
+   gh secret set LI_AUTHOR_URN   # optional: urn:li:organization:<page-id>; omit for your personal profile
+   ```
+   Personal-profile tokens resolve the member URN via `/v2/userinfo`.
+5. Put that day's date in `tools/publish/linkedin_token_expiry.txt` (not committed).
+6. Build the schedule and test:
+   ```sh
+   python3 tools/publish/build_linkedin_schedule.py
+   python3 tools/publish/publish_linkedin.py --mode dry-run
+   gh workflow run "Publish scheduled posts" -f mode=check
+   ```
+
+Notes:
+
+- **Token lifetime:** access tokens last 60 days (refresh tokens need special
+  approval). `check_linkedin_token_expiry.py` runs in the `token-health` job and
+  fails at ≤10 days left, like the Instagram check. If `LI_ACCESS_TOKEN` is not set
+  at all, the workflow logs a warning and skips LinkedIn instead of failing.
+- **Dedupe:** LinkedIn member tokens cannot read back the member's own posts and
+  the Posts API has no idempotency key. Every successful post URN is recorded in
+  `linkedin_published.json` and the workflow commits that ledger, so retry crons
+  skip a post that is already live. Organization tokens with `r_organization_social`
+  also check the author's recent posts before posting.
+- **Video limits:** 3 seconds–30 minutes, 75 KB–500 MB, MP4 (our shorts are well
+  inside these). Commentary max 3000 characters.
+- **Environment overrides:** `LI_VERSION` (default `202611`), `LI_API_HOST`,
+  `LI_BASE_URL`, `LI_AUTHOR_URN`. A 426 error means LinkedIn retired that API
+  version — bump `LI_VERSION`.
+- **Manual posting:** if a run times out at the Posts API step, the post may or may
+  not be live; check the profile before re-running and add the URN to the ledger if
+  needed. `--only <video.mp4>` with `--mode check` / `publish` acts on a single entry.
+
 ## Replenishing the queue (replenish.yml)
 
 `.github/workflows/replenish.yml` keeps the runway full. It runs every Sunday at
@@ -108,10 +178,12 @@ from the CBSE/ICSE Class X–XII content bank. Each run:
    `girishshankaran/solvecraft-posts` repo (public, so the publishers fetch them from
    `raw.githubusercontent.com`; new schedule entries carry a `video_url` pointing at
    `solvecraft-posts/main/`);
-3. appends entries to `schedule.json` and `schedule_youtube.json`, continuing the
-   two-per-day cadence (12:00 and 18:00 IST) after the last scheduled slot; and
+3. appends entries to `schedule.json` and `schedule_youtube.json` (two-per-day
+   cadence, 12:00 and 18:00 IST) and to `schedule_linkedin.json` (noon slots only,
+   one post per day) continuing after the last scheduled slot; and
 4. commits + pushes the new MP4s to `solvecraft-posts` (main), then commits + pushes the
-   schedules and trimmed bank here.
+   schedules (`schedule.json`, `schedule_youtube.json`, `schedule_linkedin.json`) and
+   trimmed bank here.
 
 This workflow needs a repo secret `POSTS_PUSH_TOKEN`: a fine-grained PAT with
 **Contents: Read and write** on `girishshankaran/solvecraft-posts` (the built-in
@@ -120,6 +192,9 @@ This workflow needs a repo secret `POSTS_PUSH_TOKEN`: a fine-grained PAT with
 ```sh
 gh secret set POSTS_PUSH_TOKEN --repo girishshankaran/girishshankaran.github.io
 ```
+
+LinkedIn commentary is derived from `ig_caption`; specs may also supply
+`li_hook` / `li_body` to override the generated text.
 
 When the bank is empty the run is a no-op. Top up `tools/shorts/content_bank.json`
 (`stem`, `slug`, `board`, `class` (10/11/12, optional if `badge` says `CLASS 10`),
@@ -145,7 +220,7 @@ post - but for on-time posting, trigger the workflows from outside:
    - **Headers:** `Authorization: Bearer <PAT>`, `Accept: application/vnd.github+json`
    - **Body:** `{"ref": "master", "inputs": {"mode": "publish"}}`
    - **Schedule:** daily at 12:01 and 18:01 Asia/Kolkata
-3. Each dispatch runs both the Instagram and YouTube jobs. (A second job
+3. Each dispatch runs the Instagram, YouTube and LinkedIn jobs. (A second job
    dispatching `publish_youtube.yml` still works if you ever want a YouTube-only
    trigger.)
 

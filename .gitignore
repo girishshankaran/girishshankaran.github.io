@@ -19,8 +19,9 @@ onam_group_complete.jpg
 _site/
 __pycache__/
 
-# Instagram token generation date - local only
+# Instagram / LinkedIn token generation dates - local only
 tools/publish/token_expiry.txt
+tools/publish/linkedin_token_expiry.txt
 
 # Local cache of downloaded videos for YouTube uploads
 tools/publish/.yt-cache/
