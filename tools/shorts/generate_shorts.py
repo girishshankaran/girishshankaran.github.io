@@ -6,6 +6,7 @@ Usage:
   python3 tools/shorts/generate_shorts.py --out-dir social-media/shorts
 """
 import argparse
+import math
 import os
 import subprocess
 import sys
@@ -57,6 +58,25 @@ BLOB_LAYOUTS = [
      (700, 1330, 1340, 1880, 24)],                                    # 2: three small
     [(620, 480, 1420, 1280, 20), (-220, 1420, 320, 1960, 24)],        # 3: big right blob
 ]
+
+# Near-black gradients for the dark theme, one tint per subject.
+DARK_BGS = {
+    "maths": ((18, 14, 32), (48, 24, 58)),
+    "math": ((18, 14, 32), (48, 24, 58)),
+    "physics": ((10, 16, 30), (16, 42, 68)),
+    "chemistry": ((10, 22, 18), (16, 48, 42)),
+    "biology": ((12, 22, 14), (20, 48, 32)),
+    "computer science": ((12, 12, 26), (32, 26, 72)),
+}
+DEFAULT_DARK_BG = ((12, 12, 20), (36, 28, 66))
+
+# Four rotating looks, alternating light and dark so consecutive shorts never
+# share a template:
+#   0: light gradient + white solution card      (current look)
+#   1: dark background + dark card + neon answer
+#   2: light gradient + floating steps + answer band (no card)
+#   3: dark background + white card
+VARIANT_COUNT = 4
 
 
 SUBSCRIPT_MAP = dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
@@ -282,6 +302,32 @@ def palette_for(spec, num):
     return pool[num % len(pool)]
 
 
+def subject_key(subject):
+    s = str(subject or "").strip().lower()
+    if "math" in s:
+        return "maths"
+    if "physic" in s:
+        return "physics"
+    if "chem" in s:
+        return "chemistry"
+    if "biolog" in s:
+        return "biology"
+    if "computer" in s or s == "cs":
+        return "computer science"
+    return s
+
+
+def variant_for(spec):
+    """Rotate the four looks by the short's series number (0..3)."""
+    n = spec.get("part") or spec.get("palette_idx") or 0
+    return n % VARIANT_COUNT
+
+
+def dark_bg_for(spec):
+    """Near-black gradient tinted for the spec's subject."""
+    return DARK_BGS.get(subject_key(spec.get("subject")), DEFAULT_DARK_BG)
+
+
 
 
 
@@ -334,6 +380,116 @@ def make_gradient_bg(c1, c2, variant=0):
         od.ellipse((x0, y0, x1, y1), fill=(255, 255, 255, alpha))
     img = Image.alpha_composite(grad, overlay)
     return img
+
+
+def make_decoration_layer(subject, fonts):
+    """Faint subject-themed artwork scattered through the background margins.
+
+    Kept to the outer margins (top band, bottom band, side columns) so it never
+    competes with the title, the solution card or the QR card.
+    """
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    col = (255, 255, 255, 24)
+    fb = fonts["fallback"]
+
+    def txt(s, x, y, size):
+        d.text((x, y), s, font=ImageFont.truetype(fb, size), fill=col)
+
+    def outline(kind, coords, width=7):
+        if kind == "circle":
+            d.ellipse(coords, outline=col, width=width)
+        elif kind == "rect":
+            d.rounded_rectangle(coords, radius=24, outline=col, width=width)
+        elif kind == "poly":
+            d.polygon(coords, outline=col, width=width)
+        elif kind == "line":
+            d.line(coords, fill=col, width=width, joint="curve")
+
+    def sine(x0, x1, y_mid, amp, period, width=7, vertical=False):
+        pts = []
+        n = 60
+        for i in range(n + 1):
+            f = i / n
+            if vertical:
+                y = y_mid + (x1 - x0) * f
+                x = x0 + amp * math.sin(2 * math.pi * (y - y_mid) / period)
+            else:
+                x = x0 + (x1 - x0) * f
+                y = y_mid + amp * math.sin(2 * math.pi * (x - x0) / period)
+            pts.append((x, y))
+        d.line(pts, fill=col, width=width, joint="curve")
+
+    def atom(cx, cy, r):
+        nonlocal layer, d
+        for ang in (0, 60, 120):
+            m = Image.new("RGBA", (2 * r + 40, 120), (0, 0, 0, 0))
+            md = ImageDraw.Draw(m)
+            md.ellipse((20, 34, 2 * r + 20, 86), outline=col, width=7)
+            m = m.rotate(ang, expand=True, resample=Image.Resampling.BICUBIC)
+            # alpha_composite, not paste-with-mask: a mask paste would square
+            # the low stroke alpha (24 -> ~2) and make the orbits invisible.
+            tmp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            tmp.paste(m, (cx - m.width // 2, cy - m.height // 2))
+            layer = Image.alpha_composite(layer, tmp)
+        d = ImageDraw.Draw(layer)
+        d.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=col)
+
+    def hexagon(cx, cy, r, inner=False):
+        pts = [(cx + r * math.cos(math.radians(60 * i - 90)),
+                cy + r * math.sin(math.radians(60 * i - 90))) for i in range(6)]
+        d.polygon(pts, outline=col, width=7)
+        if inner:
+            d.ellipse((cx - r * 0.42, cy - r * 0.42, cx + r * 0.42, cy + r * 0.42),
+                      outline=col, width=6)
+
+    key = subject_key(subject)
+    if key == "maths":
+        txt("π", 60, 1630, 150)
+        txt("√", 900, 1650, 150)
+        txt("∑", 950, 370, 120)
+        outline("circle", (30, 430, 170, 570))
+        outline("poly", [(790, 1640), (1050, 1640), (920, 1860)])
+        outline("line", [(40, 640), (170, 640), (170, 770)])
+    elif key == "physics":
+        atom(105, 445, 75)
+        txt("F = ma", 70, 1655, 84)
+        sine(760, 1050, 1740, 42, 220)
+        txt("→", 975, 500, 110)
+    elif key == "chemistry":
+        hexagon(120, 460, 105, inner=True)
+        txt("pH", 955, 360, 100)
+        txt("mol", 70, 1660, 110)
+        # flask
+        outline("poly", [(880, 1640), (940, 1640), (940, 1720), (1030, 1850),
+                         (850, 1850), (940, 1720)])
+        outline("line", [(905, 1600), (905, 1640), (975, 1640), (975, 1600)])
+    elif key == "biology":
+        txt("DNA", 905, 355, 90)
+        # double helix, left margin
+        for phase in (0, math.pi):
+            pts = [(95 + 50 * math.sin(2 * math.pi * y / 190 + phase), y)
+                   for y in range(340, 700, 8)]
+            d.line(pts, fill=col, width=7, joint="curve")
+        for y in range(360, 700, 46):
+            d.line([(95 - 46, y), (95 + 46, y)], fill=col, width=5)
+        outline("circle", (870, 1630, 1050, 1810))
+        outline("circle", (925, 1685, 995, 1755))
+        outline("circle", (60, 1660, 170, 1770))
+    elif key == "computer science":
+        txt("</>", 55, 1640, 140)
+        txt("{ }", 905, 1655, 130)
+        txt("01001", 935, 355, 72)
+        outline("line", [(45, 360), (45, 540), (115, 540)])
+        outline("line", [(1035, 540), (1035, 360), (965, 360)])
+        outline("rect", (880, 1630, 1055, 1660))
+    else:
+        txt("+", 90, 1650, 130)
+        txt("+", 950, 380, 110)
+        outline("circle", (40, 400, 170, 530))
+        outline("circle", (900, 1650, 1050, 1800))
+        sine(760, 1040, 1740, 38, 200)
+    return layer
 
 
 def get_runs(text, base_font_path, fallback_path, size):
@@ -414,11 +570,13 @@ def build_qr_image(size=400):
     return out
 
 
-def make_card_layer(top_y, bottom_y, radius=44, shadow_alpha=38):
+def make_card_layer(top_y, bottom_y, radius=44, shadow_alpha=38,
+                    fill=CARD_BG, shadow_color=(10, 12, 35)):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle((108, top_y + 12, 988, bottom_y + 12), radius=radius, fill=(10, 12, 35, shadow_alpha))
-    d.rounded_rectangle((100, top_y, 980, bottom_y), radius=radius, fill=CARD_BG + (255,))
+    d.rounded_rectangle((108, top_y + 12, 988, bottom_y + 12), radius=radius,
+                        fill=shadow_color + (shadow_alpha,))
+    d.rounded_rectangle((100, top_y, 980, bottom_y), radius=radius, fill=fill + (255,))
     return layer
 
 
@@ -450,7 +608,7 @@ def make_badge_layer(badge_text, fonts):
     return layer
 
 
-def make_step_layer(y_center, text, fonts, size, color, bold=True):
+def make_step_layer(y_center, text, fonts, size, color, bold=True, shadow=None):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     fpath = fonts["poppins_bold"] if bold else fonts["poppins_semi"]
@@ -462,7 +620,27 @@ def make_step_layer(y_center, text, fonts, size, color, bold=True):
             break
         cur_size -= 2
     y_top = int(round(y_center - cur_size * 0.62))
+    if shadow:
+        draw_centered_rich_text(d, W / 2.0 + 4, y_top + 5, text, fpath,
+                                fonts["fallback"], cur_size, shadow + (110,), line_gap=12)
     draw_centered_rich_text(d, W / 2.0, y_top, text, fpath, fonts["fallback"], cur_size, color + (255,), line_gap=12)
+    return layer
+
+
+def make_answer_band(text, fonts):
+    """Answer in a solid accent band (used by the card-less light variant)."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.rounded_rectangle((150, 1246, 930, 1406), radius=42, fill=GREEN_ANS + (255,))
+    size = 56
+    while size > 26:
+        runs = get_runs(text, fonts["poppins_bold"], fonts["fallback"], size)
+        if measure_runs(d, runs) <= 700:
+            break
+        size -= 2
+    y_top = int(round(1326 - size * 0.62))
+    draw_centered_rich_text(d, W / 2.0, y_top, text, fonts["poppins_bold"],
+                            fonts["fallback"], size, (255, 255, 255, 255), line_gap=12)
     return layer
 
 
@@ -481,10 +659,11 @@ def make_qr_card_content(qr_img, fonts):
     return layer
 
 
-def make_cta_pill(fonts):
+def make_cta_pill(fonts, dark=False):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle((170, 1520, 910, 1600), radius=40, fill=CTA_NAVY + (255,))
+    fill = (110, 100, 255, 255) if dark else CTA_NAVY + (255,)
+    d.rounded_rectangle((170, 1520, 910, 1600), radius=40, fill=fill)
     f = ImageFont.truetype(fonts["poppins_med"], 32)
     txt = "Get SolveCraft on Google Play"
     tw = d.textlength(txt, font=f)
@@ -497,12 +676,12 @@ def ease_out_cubic(t):
     return 1.0 - (1.0 - t) ** 3
 
 
-def blend_layer(base, layer, alpha, dy=0):
+def blend_layer(base, layer, alpha, dy=0, dx=0):
     if alpha <= 0.001:
         return base
-    if dy != 0:
+    if dy != 0 or dx != 0:
         shifted = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        shifted.paste(layer, (0, int(round(dy))))
+        shifted.paste(layer, (int(round(dx)), int(round(dy))))
         layer = shifted
     if alpha < 0.999:
         r, g, b, a = layer.split()
@@ -512,9 +691,19 @@ def blend_layer(base, layer, alpha, dy=0):
 
 
 def render_short(spec, out_path, fonts, qr_img):
-    style = SUBJECT_STYLES.get(str(spec.get("subject", "")).strip().lower(), {})
-    c1, c2 = PALETTES[spec["palette_idx"] % len(PALETTES)]
+    subject = str(spec.get("subject", ""))
+    style = SUBJECT_STYLES.get(subject.strip().lower(), {})
+    variant = variant_for(spec)
+    dark = variant in (1, 3)
+    card_style = "dark" if variant == 1 else ("none" if variant == 2 else "white")
+    muted2 = bool(spec.get("step2_muted"))
+
+    if dark:
+        c1, c2 = dark_bg_for(spec)
+    else:
+        c1, c2 = PALETTES[spec["palette_idx"] % len(PALETTES)]
     bg = make_gradient_bg(c1, c2, style.get("blobs", 0))
+    bg = Image.alpha_composite(bg, make_decoration_layer(subject, fonts))
     draw_brand_pill(bg, fonts)
     part_layer = make_part_pill(spec["part"], fonts) if spec.get("part") else None
 
@@ -530,22 +719,44 @@ def render_short(spec, out_path, fonts, qr_img):
     sub_y = 605 if title_lines == 2 else 590
     draw_centered_rich_text(sd, 540, sub_y, spec["subtitle"], fonts["poppins_reg"], fonts["fallback"], 40, (255, 255, 255, 245), line_gap=14)
 
-    sol_card = make_card_layer(802, 1439)
+    # Solution block, styled per variant.
+    if card_style == "white":
+        sol_card = make_card_layer(802, 1439)
+        step1_c, step2_c = NAVY_TEXT, SUB_NOTE if muted2 else NAVY_TEXT
+        ans_color, ans_shadow = GREEN_ANS, None
+    elif card_style == "dark":
+        sol_card = make_card_layer(802, 1439, fill=(23, 26, 46),
+                                  shadow_alpha=70, shadow_color=(0, 0, 0))
+        step1_c, step2_c = (238, 240, 250), (150, 155, 180) if muted2 else (214, 218, 240)
+        ans_color, ans_shadow = (94, 247, 180), None
+    else:  # card-less: floating steps with a drop shadow + accent answer band
+        sol_card = None
+        step1_c = (255, 255, 255)
+        step2_c = (198, 203, 232) if muted2 else (255, 255, 255)
+        ans_color, ans_shadow = None, None
+
     badge = make_badge_layer(spec["badge"], fonts)
-    step1 = make_step_layer(960, spec["step1"], fonts, 52, NAVY_TEXT, bold=True)
+    step_shadow = (8, 10, 28) if card_style == "none" else None
+    step1 = make_step_layer(960, spec["step1"], fonts, 52, step1_c,
+                            bold=True, shadow=step_shadow)
     step2 = make_step_layer(
         1140,
         spec["step2"],
         fonts,
-        38 if spec.get("step2_muted") else 50,
-        SUB_NOTE if spec.get("step2_muted") else NAVY_TEXT,
+        38 if muted2 else 50,
+        step2_c,
         bold=True,
+        shadow=step_shadow,
     )
-    ans_layer = make_step_layer(1315, spec["answer"], fonts, 56, GREEN_ANS, bold=True)
+    if card_style == "none":
+        ans_layer = make_answer_band(spec["answer"], fonts)
+    else:
+        ans_layer = make_step_layer(1315, spec["answer"], fonts, 56, ans_color,
+                                   bold=True)
 
     qr_card = make_card_layer(746, 1440)
     qr_content = make_qr_card_content(qr_img, fonts)
-    cta_pill = make_cta_pill(fonts)
+    cta_pill = make_cta_pill(fonts, dark=dark)
 
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
@@ -599,11 +810,17 @@ def render_short(spec, out_path, fonts, qr_img):
             frame = blend_layer(frame, title_layer, a_title, dy_title)
             frame = blend_layer(frame, sub_layer, a_sub, dy_sub)
             if a_sol_in * a_sol_out > 0.001:
-                frame = blend_layer(frame, sol_card, a_sol_in * a_sol_out, dy_sol_in)
+                if sol_card is not None:
+                    frame = blend_layer(frame, sol_card, a_sol_in * a_sol_out, dy_sol_in)
                 frame = blend_layer(frame, badge, a_sol_in * a_sol_out, dy_sol_in)
-                frame = blend_layer(frame, step1, a_step1, dy_sol_in)
-                frame = blend_layer(frame, step2, a_step2, dy_step2)
-                frame = blend_layer(frame, ans_layer, a_ans, dy_ans)
+                # The card-less variant slides its content in from the left.
+                slide = -(1 - a_step1) * 30 if card_style == "none" else 0
+                frame = blend_layer(frame, step1, a_step1, dy_sol_in, dx=slide)
+                frame = blend_layer(frame, step2, a_step2, dy_step2, dx=slide)
+                if card_style == "none":
+                    frame = blend_layer(frame, ans_layer, a_ans, dx=-(1 - a_ans) * 40)
+                else:
+                    frame = blend_layer(frame, ans_layer, a_ans, dy_ans)
             if a_qr > 0.001:
                 frame = blend_layer(frame, qr_card, a_qr)
                 frame = blend_layer(frame, qr_content, a_qr)
