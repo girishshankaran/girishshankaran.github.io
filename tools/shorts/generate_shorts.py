@@ -7,8 +7,6 @@ Usage:
 """
 import argparse
 import os
-import re
-import shutil
 import subprocess
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -60,39 +58,6 @@ BLOB_LAYOUTS = [
     [(620, 480, 1420, 1280, 20), (-220, 1420, 320, 1960, 24)],        # 3: big right blob
 ]
 
-# Symbols rewritten into something a TTS engine can read aloud.
-SPOKEN_REPLACEMENTS = [
-    ("**", " to the power of "),
-    ("…", " and so on "),
-    ("÷", " divided by "),
-    ("×", " times "),
-    ("·", " times "),
-    ("−", " minus "),
-    ("–", " minus "),
-    ("=", " equals "),
-    ("≈", " about "),
-    ("≠", " not equal to "),
-    ("≤", " at most "),
-    ("≥", " at least "),
-    ("→", " gives "),
-    ("⇒", " so "),
-    ("⇌", " in equilibrium with "),
-    ("√", " the square root of "),
-    ("π", " pi "),
-    ("θ", " theta "),
-    ("Ω", " ohm "),
-    ("Δ", " delta "),
-    ("°", " degrees "),
-    ("%", " percent "),
-    ("&", " and "),
-    ("/", " over "),
-    ("Rs ", "rupees "),
-    ("₹", " rupees "),
-    ("²", " squared"),
-    ("³", " cubed"),
-]
-_SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
-_SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉"
 
 SUBSCRIPT_MAP = dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
 SUPERSCRIPT_MAP = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
@@ -317,84 +282,7 @@ def palette_for(spec, num):
     return pool[num % len(pool)]
 
 
-def spoken(text):
-    """Rewrite maths/emoji text into something a TTS engine can read aloud."""
-    t = text
-    for a, b in SPOKEN_REPLACEMENTS:
-        t = t.replace(a, b)
-    # Remaining superscript runs (e.g. ⁵, ⁴³) -> " to the power of 5".
-    t = re.sub(
-        rf"[{_SUPERSCRIPTS}]+",
-        lambda m: " to the power of " + "".join(str(_SUPERSCRIPTS.index(c)) for c in m.group(0)),
-        t,
-    )
-    # Subscript runs (e.g. y₂, H₂O) -> plain digits.
-    t = re.sub(
-        rf"[{_SUBSCRIPTS}]+",
-        lambda m: "".join(str(_SUBSCRIPTS.index(c)) for c in m.group(0)),
-        t,
-    )
-    # Drop emojis and any leftover symbols, keep words/numbers/punctuation.
-    t = re.sub(r"[^\w\s.,;:()\-+'=]", " ", t)
-    t = re.sub(r"\s+", " ", t).strip()
-    return t
 
-
-def narration_for(spec):
-    """Spoken script for the short: the question first, then the working, then the QR CTA."""
-    text = (spec.get("narration") or "").strip()
-    if not text:
-        parts = []
-        for k in ("subtitle", "step1", "step2", "answer"):
-            part = " ".join((spec.get(k) or "").split()).strip().rstrip(".;:,").strip()
-            if part:
-                parts.append(part)
-        text = ". ".join(parts)
-    if not text:
-        return ""
-    return text + ". Scan the QR code or find SolveCraft on Google Play."
-
-
-def synthesize_tts(text, base_path):
-    """Render the spoken script to an audio file; returns the path or None.
-
-    Uses macOS `say` when available (local Macs), falls back to espeak-ng /
-    espeak (Linux CI), and returns None when no engine exists so the short is
-    rendered silent instead of failing. Override the voice with SHORTS_TTS_VOICE
-    and the speaking rate (wpm) with SHORTS_TTS_RATE.
-    """
-    spoken_text = spoken(text)
-    if not spoken_text:
-        return None
-    voice = os.environ.get("SHORTS_TTS_VOICE", "").strip()
-    rate = os.environ.get("SHORTS_TTS_RATE", "190").strip()
-    script = base_path + ".txt"
-    with open(script, "w", encoding="utf-8") as f:
-        f.write(spoken_text)
-    try:
-        if shutil.which("say"):
-            out = base_path + ".aiff"
-            cmd = ["say", "-f", script, "-o", out, "--rate", rate]
-            if voice:
-                cmd += ["-v", voice]
-            subprocess.run(cmd, check=True, timeout=180)
-            return out
-        engine = shutil.which("espeak-ng") or shutil.which("espeak")
-        if engine:
-            out = base_path + ".wav"
-            subprocess.run([engine, "-f", script, "-w", out, "-s", rate,
-                            "-v", voice or "en"], check=True, timeout=180)
-            return out
-    except (subprocess.SubprocessError, OSError) as exc:
-        print(f"warning: TTS failed ({exc}); rendering silent", file=sys.stderr)
-    else:
-        if not shutil.which("say") and not (shutil.which("espeak-ng") or shutil.which("espeak")):
-            print("warning: no TTS engine found (say / espeak-ng); rendering silent",
-                  file=sys.stderr)
-    finally:
-        if os.path.exists(script):
-            os.remove(script)
-    return None
 
 
 
@@ -659,25 +547,10 @@ def render_short(spec, out_path, fonts, qr_img):
     qr_content = make_qr_card_content(qr_img, fonts)
     cta_pill = make_cta_pill(fonts)
 
-    # Voiceover: question first, then the working, then the QR CTA.
-    audio_path = None
-    narration = narration_for(spec)
-    if narration:
-        audio_path = synthesize_tts(narration, out_path + ".tts")
-
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
         "-i", "-",
-    ]
-    if audio_path:
-        # Pad the narration with silence up to the full 16 s (-t), so a short
-        # script never truncates the video and a long one never overruns it.
-        cmd += ["-i", audio_path,
-                "-map", "0:v", "-map", "1:a",
-                "-af", "apad", "-t", str(DURATION),
-                "-c:a", "aac", "-b:a", "128k"]
-    cmd += [
         "-c:v", "libx264", "-preset", "medium", "-crf", "20",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         out_path,
@@ -743,8 +616,6 @@ def render_short(spec, out_path, fonts, qr_img):
 
     proc.stdin.close()
     rc = proc.wait()
-    if audio_path and os.path.exists(audio_path):
-        os.remove(audio_path)
     if rc != 0:
         raise RuntimeError(f"ffmpeg failed with code {rc} for {out_path}")
 

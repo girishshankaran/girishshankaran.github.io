@@ -84,14 +84,12 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --quiet pillow
-          # espeak-ng provides the short voiceovers (macOS `say` is unavailable on ubuntu)
-          if ! command -v ffmpeg >/dev/null || ! command -v espeak-ng >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+          if ! command -v ffmpeg >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
             sudo rm -f /etc/apt/sources.list.d/*microsoft* || true
             sudo apt-get update -qq || true
-            sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
+            sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           fi
           command -v ffmpeg
-          command -v espeak-ng
           ls -la /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
       - name: Render next shorts from the content bank
         env:

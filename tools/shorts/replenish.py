@@ -13,10 +13,9 @@ final selection is made randomly from the matching specs. Omitted filters
 accept any spec from the CBSE/ICSE Class X-XII curriculum bank.
 
 Each rendered short carries its series number ("PART N" badge on-screen, a
-"(Part N)" suffix on the YouTube title), and the Instagram caption is built
+"· Part N" suffix on the YouTube title), and the Instagram caption is built
 hook-first: the question (the spec's `subtitle`, or an explicit `ig_hook`)
-leads, the worked answer follows. The voiceover is synthesised from the same
-fields - set SHORTS_TTS_VOICE / SHORTS_TTS_RATE to tune it.
+leads, the worked answer follows.
 
 Usage:
   python3 tools/shorts/replenish.py --count 7
