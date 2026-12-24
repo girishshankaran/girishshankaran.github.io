@@ -12,6 +12,12 @@ Specs are filtered by optional board / class / subject / topic inputs and the
 final selection is made randomly from the matching specs. Omitted filters
 accept any spec from the CBSE/ICSE Class X-XII curriculum bank.
 
+Each rendered short carries its series number ("PART N" badge on-screen, a
+"(Part N)" suffix on the YouTube title), and the Instagram caption is built
+hook-first: the question (the spec's `subtitle`, or an explicit `ig_hook`)
+leads, the worked answer follows. The voiceover is synthesised from the same
+fields - set SHORTS_TTS_VOICE / SHORTS_TTS_RATE to tune it.
+
 Usage:
   python3 tools/shorts/replenish.py --count 7
   python3 tools/shorts/replenish.py --count 7 --board CBSE --class 10 --subject Maths
@@ -53,8 +59,8 @@ def load_generator():
     return mod
 
 
-def yt_description(spec):
-    first_line = spec["ig_caption"].splitlines()[0]
+def yt_description(spec, caption):
+    first_line = caption.splitlines()[0]
     return (
         f"{first_line}\n\n"
         f"More worked examples and practice questions: {LEARN_INDEX}\n\n"
@@ -62,6 +68,25 @@ def yt_description(spec):
         f"Get the app: {PLAY_URL}\n\n"
         f"{spec['yt_hashtags']}"
     )
+
+
+def ig_hook_line(spec):
+    """The question that opens the caption, before the answer is revealed."""
+    hook = (spec.get("ig_hook") or "").strip()
+    if not hook:
+        sub = spec.get("subtitle")
+        if sub:
+            hook = " ".join(sub.split())
+    return hook
+
+
+def build_ig_caption(spec):
+    """Hook-first Instagram caption: question, then the existing answer/CTA/hashtags body."""
+    body = spec["ig_caption"]
+    hook = ig_hook_line(spec)
+    if hook and not " ".join(body.split()).startswith(hook):
+        body = f"{hook}\n{body}"
+    return body
 
 
 def next_publish_slots(entries, count, times=PUBLISH_TIMES):
@@ -229,11 +254,13 @@ def main(argv=None):
         iso = slot.strftime("%Y-%m-%d")
         time_str = slot.strftime("%H:%M")
         filename = f"short{num:02d}_{spec['stem']}.mp4"
+        caption = build_ig_caption(spec)
         full = dict(spec)
         full["filename"] = filename
         full["iso_date"] = iso
         full["date"] = f"{slot.strftime('%b')} {slot.day}"
-        full["palette_idx"] = (num - 55) % len(gen.PALETTES)
+        full["part"] = num
+        full["palette_idx"] = gen.palette_for(spec, num)
         out_mp4 = os.path.join(videos_dir, filename)
         print(f"Rendering {filename} ({iso} {time_str}) ...", flush=True)
         if not a.dry_run:
@@ -244,7 +271,7 @@ def main(argv=None):
             "date": iso,
             "time": time_str,
             "video": filename,
-            "caption": spec["ig_caption"],
+            "caption": caption,
             "video_url": url,
         })
         tags = [t.lstrip("#") for t in spec["yt_hashtags"].split() if t.startswith("#")]
@@ -252,8 +279,8 @@ def main(argv=None):
             "date": iso,
             "time": time_str,
             "video": filename,
-            "title": spec["yt_title"],
-            "description": yt_description(spec),
+            "title": f"{spec['yt_title']} · Part {num}",
+            "description": yt_description(spec, caption),
             "tags": tags,
             "video_url": url,
         })
@@ -262,7 +289,7 @@ def main(argv=None):
                 "date": iso,
                 "time": time_str,
                 "video": filename,
-                "commentary": commentary_from_spec(spec),
+                "commentary": commentary_from_spec({**spec, "ig_caption": caption}),
                 "video_url": url,
             })
 

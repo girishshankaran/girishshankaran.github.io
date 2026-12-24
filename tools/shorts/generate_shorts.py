@@ -7,6 +7,8 @@ Usage:
 """
 import argparse
 import os
+import re
+import shutil
 import subprocess
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -36,6 +38,61 @@ PALETTES = [
     ((62, 160, 133), (56, 89, 217)),     # 10: Seafoam -> Indigo
     ((252, 116, 160), (253, 169, 59)),   # 11: Pink -> Gold
 ]
+
+# Per-subject visual identity: a palette pool (so subjects are recognisable in
+# the feed) plus a blob layout for the gradient background. Specs whose subject
+# is not listed fall back to the full palette rotation and layout 0.
+SUBJECT_STYLES = {
+    "maths": {"palettes": (0, 3, 5, 8, 11), "blobs": 0},
+    "math": {"palettes": (0, 3, 5, 8, 11), "blobs": 0},
+    "physics": {"palettes": (1, 4, 6, 9), "blobs": 1},
+    "chemistry": {"palettes": (2, 7, 10), "blobs": 2},
+    "biology": {"palettes": (2, 10, 11), "blobs": 2},
+    "computer science": {"palettes": (4, 9, 1, 7), "blobs": 3},
+}
+
+# Translucent blob ellipses per background variant: (x0, y0, x1, y1, alpha).
+BLOB_LAYOUTS = [
+    [(-200, -200, 400, 400, 22), (760, 1250, 1300, 1790, 22)],        # 0: original
+    [(680, -260, 1340, 400, 26), (-260, 1300, 380, 1860, 24)],        # 1: top-right + bottom-left
+    [(-180, -180, 360, 360, 20), (540, -300, 1140, 240, 18),
+     (700, 1330, 1340, 1880, 24)],                                    # 2: three small
+    [(620, 480, 1420, 1280, 20), (-220, 1420, 320, 1960, 24)],        # 3: big right blob
+]
+
+# Symbols rewritten into something a TTS engine can read aloud.
+SPOKEN_REPLACEMENTS = [
+    ("**", " to the power of "),
+    ("…", " and so on "),
+    ("÷", " divided by "),
+    ("×", " times "),
+    ("·", " times "),
+    ("−", " minus "),
+    ("–", " minus "),
+    ("=", " equals "),
+    ("≈", " about "),
+    ("≠", " not equal to "),
+    ("≤", " at most "),
+    ("≥", " at least "),
+    ("→", " gives "),
+    ("⇒", " so "),
+    ("⇌", " in equilibrium with "),
+    ("√", " the square root of "),
+    ("π", " pi "),
+    ("θ", " theta "),
+    ("Ω", " ohm "),
+    ("Δ", " delta "),
+    ("°", " degrees "),
+    ("%", " percent "),
+    ("&", " and "),
+    ("/", " over "),
+    ("Rs ", "rupees "),
+    ("₹", " rupees "),
+    ("²", " squared"),
+    ("³", " cubed"),
+]
+_SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+_SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉"
 
 SUBSCRIPT_MAP = dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
 SUPERSCRIPT_MAP = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
@@ -253,6 +310,93 @@ SHORTS = [
 ]
 
 
+def palette_for(spec, num):
+    """Pick a palette index biased by subject so each subject has its own look."""
+    style = SUBJECT_STYLES.get(str(spec.get("subject", "")).strip().lower())
+    pool = style["palettes"] if style else tuple(range(len(PALETTES)))
+    return pool[num % len(pool)]
+
+
+def spoken(text):
+    """Rewrite maths/emoji text into something a TTS engine can read aloud."""
+    t = text
+    for a, b in SPOKEN_REPLACEMENTS:
+        t = t.replace(a, b)
+    # Remaining superscript runs (e.g. ⁵, ⁴³) -> " to the power of 5".
+    t = re.sub(
+        rf"[{_SUPERSCRIPTS}]+",
+        lambda m: " to the power of " + "".join(str(_SUPERSCRIPTS.index(c)) for c in m.group(0)),
+        t,
+    )
+    # Subscript runs (e.g. y₂, H₂O) -> plain digits.
+    t = re.sub(
+        rf"[{_SUBSCRIPTS}]+",
+        lambda m: "".join(str(_SUBSCRIPTS.index(c)) for c in m.group(0)),
+        t,
+    )
+    # Drop emojis and any leftover symbols, keep words/numbers/punctuation.
+    t = re.sub(r"[^\w\s.,;:()\-+'=]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def narration_for(spec):
+    """Spoken script for the short: the question first, then the working, then the QR CTA."""
+    text = (spec.get("narration") or "").strip()
+    if not text:
+        parts = []
+        for k in ("subtitle", "step1", "step2", "answer"):
+            part = " ".join((spec.get(k) or "").split()).strip().rstrip(".;:,").strip()
+            if part:
+                parts.append(part)
+        text = ". ".join(parts)
+    if not text:
+        return ""
+    return text + ". Scan the QR code or find SolveCraft on Google Play."
+
+
+def synthesize_tts(text, base_path):
+    """Render the spoken script to an audio file; returns the path or None.
+
+    Uses macOS `say` when available (local Macs), falls back to espeak-ng /
+    espeak (Linux CI), and returns None when no engine exists so the short is
+    rendered silent instead of failing. Override the voice with SHORTS_TTS_VOICE
+    and the speaking rate (wpm) with SHORTS_TTS_RATE.
+    """
+    spoken_text = spoken(text)
+    if not spoken_text:
+        return None
+    voice = os.environ.get("SHORTS_TTS_VOICE", "").strip()
+    rate = os.environ.get("SHORTS_TTS_RATE", "190").strip()
+    script = base_path + ".txt"
+    with open(script, "w", encoding="utf-8") as f:
+        f.write(spoken_text)
+    try:
+        if shutil.which("say"):
+            out = base_path + ".aiff"
+            cmd = ["say", "-f", script, "-o", out, "--rate", rate]
+            if voice:
+                cmd += ["-v", voice]
+            subprocess.run(cmd, check=True, timeout=180)
+            return out
+        engine = shutil.which("espeak-ng") or shutil.which("espeak")
+        if engine:
+            out = base_path + ".wav"
+            subprocess.run([engine, "-f", script, "-w", out, "-s", rate,
+                            "-v", voice or "en"], check=True, timeout=180)
+            return out
+    except (subprocess.SubprocessError, OSError) as exc:
+        print(f"warning: TTS failed ({exc}); rendering silent", file=sys.stderr)
+    else:
+        if not shutil.which("say") and not (shutil.which("espeak-ng") or shutil.which("espeak")):
+            print("warning: no TTS engine found (say / espeak-ng); rendering silent",
+                  file=sys.stderr)
+    finally:
+        if os.path.exists(script):
+            os.remove(script)
+    return None
+
+
 
 def load_fonts():
     fallback_candidates = [
@@ -272,8 +416,8 @@ def load_fonts():
     }
 
 
-def make_gradient_bg(c1, c2):
-    """Build 1080x1920 diagonal gradient + 2 translucent circular blobs."""
+def make_gradient_bg(c1, c2, variant=0):
+    """Build 1080x1920 diagonal gradient + translucent circular blobs (layout varies by subject)."""
     # Diagonal interpolation across 1080x1920 using fast 1D/row construction
     # Diagonal parameter t = (x/W + y/H) / 2
     img = Image.new("RGBA", (W, H))
@@ -295,11 +439,11 @@ def make_gradient_bg(c1, c2):
             idx += 3
     grad = Image.frombytes("RGB", (sw, sh), bytes(small)).resize((W, H), Image.Resampling.BILINEAR).convert("RGBA")
 
-    # Add the two subtle translucent blobs
+    # Add the subtle translucent blobs
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    od.ellipse((-200, -200, 400, 400), fill=(255, 255, 255, 22))
-    od.ellipse((760, 1250, 1300, 1790), fill=(255, 255, 255, 22))
+    for x0, y0, x1, y1, alpha in BLOB_LAYOUTS[variant % len(BLOB_LAYOUTS)]:
+        od.ellipse((x0, y0, x1, y1), fill=(255, 255, 255, alpha))
     img = Image.alpha_composite(grad, overlay)
     return img
 
@@ -390,6 +534,21 @@ def make_card_layer(top_y, bottom_y, radius=44, shadow_alpha=38):
     return layer
 
 
+def make_part_pill(part, fonts):
+    """Top-right 'PART N' pill mirroring the brand pill, so the series is visible on-screen."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    txt = f"PART {part}"
+    f = ImageFont.truetype(fonts["poppins_bold"], 30)
+    tw = d.textlength(txt, font=f)
+    pad_x = 30
+    bx1 = 1020  # right margin mirrors the brand pill's 60px left margin
+    bx0 = int(round(bx1 - tw - pad_x * 2))
+    d.rounded_rectangle((bx0, 201, bx1, 279), radius=39, fill=BADGE_YELLOW + (255,))
+    d.text((bx0 + pad_x, 217), txt, font=f, fill=BADGE_TEXT + (255,))
+    return layer
+
+
 def make_badge_layer(badge_text, fonts):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -465,9 +624,11 @@ def blend_layer(base, layer, alpha, dy=0):
 
 
 def render_short(spec, out_path, fonts, qr_img):
+    style = SUBJECT_STYLES.get(str(spec.get("subject", "")).strip().lower(), {})
     c1, c2 = PALETTES[spec["palette_idx"] % len(PALETTES)]
-    bg = make_gradient_bg(c1, c2)
+    bg = make_gradient_bg(c1, c2, style.get("blobs", 0))
     draw_brand_pill(bg, fonts)
+    part_layer = make_part_pill(spec["part"], fonts) if spec.get("part") else None
 
     # Pre-render static layers
     title_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -498,10 +659,25 @@ def render_short(spec, out_path, fonts, qr_img):
     qr_content = make_qr_card_content(qr_img, fonts)
     cta_pill = make_cta_pill(fonts)
 
+    # Voiceover: question first, then the working, then the QR CTA.
+    audio_path = None
+    narration = narration_for(spec)
+    if narration:
+        audio_path = synthesize_tts(narration, out_path + ".tts")
+
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
         "-i", "-",
+    ]
+    if audio_path:
+        # Pad the narration with silence up to the full 16 s (-t), so a short
+        # script never truncates the video and a long one never overruns it.
+        cmd += ["-i", audio_path,
+                "-map", "0:v", "-map", "1:a",
+                "-af", "apad", "-t", str(DURATION),
+                "-c:a", "aac", "-b:a", "128k"]
+    cmd += [
         "-c:v", "libx264", "-preset", "medium", "-crf", "20",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         out_path,
@@ -545,6 +721,8 @@ def render_short(spec, out_path, fonts, qr_img):
         )
         if state_key != last_key:
             frame = bg.copy()
+            if part_layer:
+                frame = blend_layer(frame, part_layer, a_title)
             frame = blend_layer(frame, title_layer, a_title, dy_title)
             frame = blend_layer(frame, sub_layer, a_sub, dy_sub)
             if a_sol_in * a_sol_out > 0.001:
@@ -565,6 +743,8 @@ def render_short(spec, out_path, fonts, qr_img):
 
     proc.stdin.close()
     rc = proc.wait()
+    if audio_path and os.path.exists(audio_path):
+        os.remove(audio_path)
     if rc != 0:
         raise RuntimeError(f"ffmpeg failed with code {rc} for {out_path}")
 
